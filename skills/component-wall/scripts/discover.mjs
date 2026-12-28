@@ -79,6 +79,7 @@ async function logo(page) {
       if (child !== layer) child.style.visibility = 'hidden'
     }
     for (const el of [node, ...node.querySelectorAll(selector)]) {
+      if (!el.checkVisibility({visibilityProperty: true, opacityProperty: true})) continue
       if (el instanceof HTMLImageElement) {
         el.loading = 'eager'
         await el.decode()
