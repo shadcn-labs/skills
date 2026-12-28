@@ -4,6 +4,12 @@ export const width = 1920
 export const height = 1080
 export const fps = 60
 
+export const palettes = {
+  light: {background: '#f3f3f0', frame: '#e9e9e6', surface: '#ffffff', ink: '#111111'},
+  // Bencho dark: --canvas-bg, --surface-2, --surface and --ink.
+  dark: {background: '#0a0a0a', frame: '#181818', surface: '#0f0f0f', ink: '#ffffff'},
+}
+
 const centerX = width / 2
 const centerY = height / 2
 const targetY = centerY + 60
@@ -28,7 +34,7 @@ function layout(cards, demo, travel, columns) {
   let zoom = 1
   if (target) {
     // Reserve a 25% push even for a single wide column. Fit the full
-    // interaction inside the frame with white side margins when needed.
+    // interaction inside the frame with side margins when needed.
     const minZoom = 1.25
     const maxWidth = Math.min(tileWidth, (width - 120) / minZoom)
     target.h = Math.min(maxWidth * demo.height / demo.width, 2 * tileWidth, 810 / minZoom)
@@ -86,31 +92,54 @@ function rounded(ctx, x, y, w, h, radius, color) {
   ctx.fill()
 }
 
-function drawTile(ctx, image, x, y, w, h, scale) {
+function drawTile(ctx, image, x, y, w, h, scale, palette) {
   const frameScale = Math.min(scale, w / 220)
   const inset = 11 * frameScale
   const left = x - w / 2
   const top = y - h / 2
   if (top > height + inset || top + h < -inset || left > width + inset || left + w < -inset) return
   ctx.save()
-  rounded(ctx, left - inset, top - inset, w + 2 * inset, h + 2 * inset, 26 * frameScale, '#e9e9e6')
-  rounded(ctx, left, top, w, h, 15 * frameScale, '#fff')
+  rounded(ctx, left - inset, top - inset, w + 2 * inset, h + 2 * inset, 26 * frameScale, palette.frame)
+  rounded(ctx, left, top, w, h, 15 * frameScale, palette.surface)
   ctx.clip()
   const imageWidth = Math.min(w, h * image.width / image.height)
   ctx.drawImage(image, x - imageWidth / 2, top, imageWidth, h)
   ctx.restore()
 }
 
-function logoLayer(logo) {
+// Some sites provide only a dark monochrome mark on transparency.
+function darkModeLogo(logo) {
+  const layer = createCanvas(logo.width, logo.height)
+  const ctx = layer.getContext('2d')
+  ctx.drawImage(logo, 0, 0)
+  const {data} = ctx.getImageData(0, 0, logo.width, logo.height)
+  let transparent = false
+  for (let i = 0; i < data.length; i += 4) {
+    if (data[i + 3] < 128) {
+      transparent = true
+      continue
+    }
+    const max = Math.max(data[i], data[i + 1], data[i + 2])
+    const min = Math.min(data[i], data[i + 1], data[i + 2])
+    if (max > 110 || max - min > 24) return logo
+  }
+  if (!transparent) return logo
+  ctx.globalCompositeOperation = 'source-in'
+  ctx.fillStyle = palettes.dark.ink
+  ctx.fillRect(0, 0, logo.width, logo.height)
+  return layer
+}
+
+function logoLayer(logo, palette) {
   const wide = logo.width > 2 * logo.height
   const layer = createCanvas(wide ? 960 : 640, 640)
   const ctx = layer.getContext('2d')
   ctx.save()
   ctx.scale(layer.width / 640, 1)
   const fade = ctx.createRadialGradient(320, 320, 75, 320, 320, 320)
-  fade.addColorStop(0, 'rgba(243,243,240,0.98)')
-  fade.addColorStop(0.45, 'rgba(243,243,240,0.78)')
-  fade.addColorStop(1, 'rgba(243,243,240,0)')
+  fade.addColorStop(0, palette.background + 'fa')
+  fade.addColorStop(0.45, palette.background + 'c7')
+  fade.addColorStop(1, palette.background + '00')
   ctx.fillStyle = fade
   ctx.fillRect(0, 0, 640, 640)
   ctx.restore()
@@ -124,10 +153,11 @@ function logoLayer(logo) {
   return layer
 }
 
-export function createFilm(logo, cards, demo, demoFrames, columns = 4) {
+export function createFilm(logo, cards, demo, demoFrames, columns = 4, theme = 'light') {
   const canvas = createCanvas(width, height)
   const ctx = canvas.getContext('2d')
-  const overlay = logoLayer(logo)
+  const palette = palettes[theme]
+  const overlay = logoLayer(theme === 'dark' ? darkModeLogo(logo) : logo, palette)
   const start = 3 * fps
   const end = start + demoFrames
   const length = demo ? end + 3 * fps : 8 * fps
@@ -140,13 +170,13 @@ export function createFilm(logo, cards, demo, demoFrames, columns = 4) {
     const scroll = demo
       ? 90 * (ease((frame - end) / start) - ease((start - frame) / start))
       : drift * seconds
-    ctx.fillStyle = '#f3f3f0'
+    ctx.fillStyle = palette.background
     ctx.fillRect(0, 0, width, height)
     for (const card of tiles) {
       // Interpolate the target in screen space so it never swings past center.
       const x = centerX + (targetX - centerX) * (1 - focus) + (card.x - targetX) * scale
       const y = centerY + (targetY - centerY) * (1 - focus) + (card.y - targetY) * scale - scroll
-      drawTile(ctx, card.image === demo ? current : card.image, x, y, card.w * scale, card.h * scale, scale)
+      drawTile(ctx, card.image === demo ? current : card.image, x, y, card.w * scale, card.h * scale, scale, palette)
     }
     ctx.globalAlpha = ease(seconds / 0.6) * (1 - ease(focus * 4))
     ctx.drawImage(overlay, centerX - overlay.width / 2, centerY - overlay.height / 2)

@@ -1,10 +1,10 @@
 import {mkdir, rm, writeFile} from 'node:fs/promises'
 import {createCanvas, loadImage} from '@napi-rs/canvas'
 import {chromium} from 'playwright'
-import {captureDemo} from './capture.mjs'
+import {captureDemo, capturePage} from './capture.mjs'
+import {palettes} from './film.mjs'
 
-const [url, mode, logoStyle = 'mark'] = process.argv.slice(2)
-const viewport = {width: 1440, height: 1000}
+const [url, mode, logoStyle = 'mark', theme = 'light'] = process.argv.slice(2)
 
 async function visit(page, url) {
   const response = await page.goto(url, {waitUntil: 'domcontentloaded', timeout: 30000})
@@ -14,7 +14,7 @@ async function visit(page, url) {
 
 async function logo(page) {
   // Enlarge the real header artwork, including CSS mask-based brand marks.
-  const mark = await page.evaluate(async full => {
+  const mark = await page.evaluate(async ({full, ink}) => {
     const selector = 'svg, img, [role="img"], [style*="mask-image"]'
     const visible = el => {
       const box = el.getBoundingClientRect()
@@ -82,7 +82,8 @@ async function logo(page) {
     }
     if (!full) {
       const layer = document.createElement('div')
-      layer.style.cssText = 'position:fixed;inset:0;z-index:2147483647;color:#111;display:flex;align-items:center;justify-content:center'
+      layer.style.cssText = 'position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center'
+      layer.style.color = ink
       layer.append(node)
       document.body.append(layer)
     }
@@ -111,7 +112,7 @@ async function logo(page) {
     }
     const {x, y, width, height} = node.getBoundingClientRect()
     return {x, y, width, height}
-  }, logoStyle === 'full')
+  }, {full: logoStyle === 'full', ink: palettes[theme].ink})
   await page.screenshot({clip: mark, omitBackground: true, path: 'logo.png', animations: 'disabled'})
 }
 
@@ -316,7 +317,7 @@ async function demonstrate(browser, links) {
   const candidates = links.filter(href => /chart|graph|heatmap|trend|plot/i.test(new URL(href).pathname))
   await mkdir('demo')
   for (const href of [...new Set([...candidates, ...links])].slice(0, 6)) {
-    const page = await browser.newPage({viewport, deviceScaleFactor: 2, colorScheme: 'light'})
+    const page = await capturePage(browser, theme)
     page.setDefaultTimeout(5000)
     try {
       console.log('Checking hover:', href)
@@ -326,7 +327,7 @@ async function demonstrate(browser, links) {
       const focus = await page.evaluate(findPlot)
       if (!focus || !await responds(page, focus)) continue
       console.log('Recording:', href, await page.title())
-      await captureDemo(page, focus)
+      await captureDemo(page, focus, theme)
       return href
     } catch (error) {
       console.warn('Skipped', href, error.message.split('\n')[0])
@@ -342,7 +343,7 @@ async function demonstrate(browser, links) {
 
 const browser = await chromium.launch()
 try {
-  const page = await browser.newPage({viewport, deviceScaleFactor: 2, colorScheme: 'light'})
+  const page = await capturePage(browser, theme)
   page.setDefaultTimeout(5000)
   await visit(page, url)
   await gallery(page, browser)

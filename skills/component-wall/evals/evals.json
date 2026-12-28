@@ -49,6 +49,13 @@
       "expected_output": "A five-column wall with the Panelo symbol.",
       "files": [],
       "expectations": ["Fits five equal columns without partial columns at the sides", "The centered mark excludes the name", "The only input besides the URL is the requested layout and logo choice"]
+    },
+    {
+      "id": 8,
+      "prompt": "Use https://detentui.com/ to make both videos in Bencho dark mode with four columns and the full logo.",
+      "expected_output": "Dark wall and focus videos with a high-contrast Detent logo.",
+      "files": [],
+      "expectations": ["Uses --theme dark for both exports", "Canvas and radial fade use #0a0a0a with #181818 frames", "Dark previews fill four equal columns", "The live demo has dark margins and returns to the full logo"]
     }
   ]
 }

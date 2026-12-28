@@ -1,7 +1,7 @@
 ---
 name: component-wall
 description: >-
-  只需提供 UI 组件库网址即可渲染组件墙视频，也可使用已有截图。适用于在固定标志后方垂直滚动的卡片墙，以及将镜头推近一张卡片来演示交互的 ExpoKit 风格短片。
+  只需提供 UI 组件库网址即可渲染浅色或深色组件墙视频，也可使用已有截图。适用于在固定标志后方垂直滚动的卡片墙，以及将镜头推近一张卡片来演示交互的 ExpoKit 风格短片。
 compatibility: Node.js 22+, npm, FFmpeg with libx264, ffprobe. Website mode installs Playwright Chromium.
 ---
 
@@ -22,12 +22,13 @@ compatibility: Node.js 22+, npm, FFmpeg with libx264, ffprobe. Website mode inst
 node "$SKILL_DIR/scripts/website.mjs" "$SITE_URL"
 ```
 
-两种模式均可指定列数和标志样式。例如，使用四列布局和完整的页眉标志生成两种视频：
+在深色模式下使用四列布局和完整的页眉标志生成两种视频：
 
 ```bash
-node "$SKILL_DIR/scripts/website.mjs" "$SITE_URL" both --columns 4 --logo full
+node "$SKILL_DIR/scripts/website.mjs" "$SITE_URL" both --theme dark --columns 4 --logo full
 ```
 
+- 默认为 `--theme light`。使用 `--theme dark` 采用 Bencho 的深色配色，并请求网站提供深色预览。画布和渐变使用 `#0a0a0a`，边框使用 `#181818`，卡片底色使用 `#0f0f0f`。仅提供浅色预览的网站和用户提供的截图会保留原有颜色。
 - `--columns N` 将全景画面横向等分为 1 至 24 列（默认 4 列）。卡片大小自动调整，列数越少，预览图越大。
 - `--logo mark` 默认使用网站图标或页眉中的图形标志。需要包含品牌名称的完整页眉标志时，使用 `--logo full`。若网站仅提供图标，请用户提供完整标志。
 
@@ -37,7 +38,7 @@ node "$SKILL_DIR/scripts/website.mjs" "$SITE_URL" both --columns 4 --logo full
 
 ## 1. 手动准备素材
 
-根据用户要求，从用户提供的文件、网站页眉或项目资源中选取图形标志或完整标志。裁去多余留白，将标志导出为透明背景的 `logo.png`。检查它在暖白色背景上的对比度。若标志为白色，选用深色版本。
+根据用户要求，从用户提供的文件、网站页眉或项目资源中选取图形标志或完整标志。裁去多余留白，将标志导出为透明背景的 `logo.png`。选择与背景对比明显的标志。深色模式会将透明背景上的深色单色标志转为白色。
 
 新建项目目录。将素材、渲染器和输出保存在同一个项目中。
 
@@ -86,7 +87,7 @@ node renderer/capture.mjs capture.json
 
 ## 3. 渲染与检查
 
-运行所选模式对应的命令。使用录屏时，将 `demo` 替换为短片路径。每次渲染时，可在任一命令末尾加上 `--columns N` 指定列数。渲染器使用 `logo.png` 中的标志。
+运行所选模式对应的命令。使用录屏时，将 `demo` 替换为短片路径。每次渲染时，可在任一命令末尾加上 `--columns N` 指定列数。使用深色模式时，在采集与渲染命令末尾均加上 `--theme dark`。重新渲染网站项目时请使用相同主题。渲染器使用 `logo.png` 中的标志。
 
 ```bash
 node renderer/render.mjs wall

@@ -7,10 +7,10 @@ import {loadImage} from '@napi-rs/canvas'
 import {createFilm, fps, height, width} from './film.mjs'
 import {readOptions} from './options.mjs'
 
-const {columns, positionals} = readOptions()
+const {columns, theme, positionals} = readOptions()
 const [mode, source] = positionals
 if (positionals.length > 2 || !((mode === 'wall' && !source) || (mode === 'focus' && source))) {
-  throw Error('Usage: node renderer/render.mjs (wall | focus <demo.mp4 or frame directory>) [--columns N]')
+  throw Error('Usage: node renderer/render.mjs (wall | focus <demo.mp4 or frame directory>) [--columns N] [--theme light|dark]')
 }
 
 async function image(path) {
@@ -75,7 +75,7 @@ const work = await mkdtemp('.render-')
 try {
   const frames = await demoFrames(work)
   const first = frames.length ? await image(frames[0]) : null
-  const film = createFilm(logo, await Promise.all(cards.map(image)), first, frames.length, columns)
+  const film = createFilm(logo, await Promise.all(cards.map(image)), first, frames.length, columns, theme)
   const output = `component-${mode}.mp4`
   const movie = join(work, output)
   await encode(movie, film, first, frames)

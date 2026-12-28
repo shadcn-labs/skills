@@ -4,11 +4,11 @@ import {copyFile, mkdir, mkdtemp, readdir} from 'node:fs/promises'
 import {join, resolve} from 'node:path'
 import {readOptions} from './options.mjs'
 
-const {columns, logo, positionals} = readOptions({website: true})
+const {columns, logo, theme, positionals} = readOptions({website: true})
 const [input, mode = 'wall'] = positionals
 if (positionals.length > 2 || !URL.canParse(input) || !/^https?:$/.test(new URL(input).protocol) ||
     !['wall', 'focus', 'both'].includes(mode)) {
-  throw Error('Usage: node website.mjs <website URL> [wall|focus|both] [--columns N] [--logo mark|full]')
+  throw Error('Usage: node website.mjs <website URL> [wall|focus|both] [--columns N] [--logo mark|full] [--theme light|dark]')
 }
 
 // Keep the installed skill read-only and isolate assets across runs.
@@ -30,11 +30,12 @@ function run(...args) {
   execFileSync(process.execPath, args, options)
 }
 run('renderer/node_modules/playwright/cli.js', 'install', 'chromium', '--only-shell')
-run('renderer/discover.mjs', input, mode, logo)
-if (mode !== 'focus') run('renderer/render.mjs', 'wall', '--columns', String(columns))
+run('renderer/discover.mjs', input, mode, logo, theme)
+const renderOptions = ['--columns', String(columns), '--theme', theme]
+if (mode !== 'focus') run('renderer/render.mjs', 'wall', ...renderOptions)
 if (mode !== 'wall') {
   if (!existsSync(join(project, 'demo', '0.png'))) {
     throw Error('Wall video saved. Focus skipped because no chart responded to hover.')
   }
-  run('renderer/render.mjs', 'focus', 'demo', '--columns', String(columns))
+  run('renderer/render.mjs', 'focus', 'demo', ...renderOptions)
 }

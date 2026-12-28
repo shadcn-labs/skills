@@ -1,7 +1,7 @@
 ---
 name: component-wall
 description: >-
-  Render a component wall video from just a UI library URL, or use supplied screenshots. Use for a vertical scrolling wall behind a fixed logo or a camera push into one card to demonstrate an interaction, including ExpoKit-style component reels.
+  Render a light or dark component wall video from just a UI library URL, or use supplied screenshots. Use for a vertical scrolling wall behind a fixed logo or a camera push into one card to demonstrate an interaction, including ExpoKit-style component reels.
 compatibility: Node.js 22+, npm, FFmpeg with libx264, ffprobe. Website mode installs Playwright Chromium.
 ---
 
@@ -22,12 +22,13 @@ The only required input is the website URL. Set `SKILL_DIR` to the absolute dire
 node "$SKILL_DIR/scripts/website.mjs" "$SITE_URL"
 ```
 
-Use the requested column count and logo style in either mode. For example, to render both videos with four columns and the full header logo, run:
+For both videos in dark mode with four columns and the full header logo, run
 
 ```bash
-node "$SKILL_DIR/scripts/website.mjs" "$SITE_URL" both --columns 4 --logo full
+node "$SKILL_DIR/scripts/website.mjs" "$SITE_URL" both --theme dark --columns 4 --logo full
 ```
 
+- `--theme light` is the default. Use `--theme dark` for Bencho’s dark palette and to request dark previews from the site. The canvas and fade use `#0a0a0a`, frames use `#181818` and card backing uses `#0f0f0f`. Sites with light-only previews and supplied screenshots keep their own colors.
 - `--columns N` fits 1–24 equal-width columns across the wide shot (default 4). Card sizes adjust automatically. Use fewer columns for larger previews.
 - `--logo mark` uses the site icon or header mark by default. Use `--logo full` for the complete header branding, including the name. If the site only exposes an icon, ask for the full artwork.
 
@@ -37,7 +38,7 @@ Use the bundled command directly. Skip the manual setup and go to the output che
 
 ## 1. Gather the artwork manually
 
-Use the requested mark or full logo from supplied files, the site's header or project assets. Export the tightly cropped logo with transparency as `logo.png`. Check its contrast on warm white. Use a dark variant for a white mark.
+Use the requested mark or full logo from supplied files, the site's header or project assets. Export the tightly cropped logo with transparency as `logo.png`. Choose artwork that contrasts with the selected background. In dark mode, the renderer displays dark monochrome logos with transparent backgrounds in white.
 
 Choose a fresh project directory. Keep the assets, renderer and output together.
 
@@ -86,7 +87,7 @@ The capture creates fresh `cards/` and/or `demo/` directories. Move existing one
 
 ## 3. Render and check
 
-Run the command for the chosen mode. Replace `demo` with the clip path for prerecorded input. Append `--columns N` to either command to set the count on each render. The renderer uses the artwork in `logo.png`.
+Run the command for the chosen mode. Replace `demo` with the clip path for prerecorded input. Append `--columns N` to either command to set the count on each render. For dark mode append `--theme dark` to both the capture and render commands. Use the same theme when rerendering a website project. The renderer uses the artwork in `logo.png`.
 
 ```bash
 node renderer/render.mjs wall

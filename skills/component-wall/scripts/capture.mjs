@@ -1,7 +1,40 @@
 import {mkdir, readFile, rm, writeFile} from 'node:fs/promises'
 import {createCanvas, loadImage} from '@napi-rs/canvas'
 import {chromium} from 'playwright'
-import {fps} from './film.mjs'
+import {fps, palettes} from './film.mjs'
+import {readOptions} from './options.mjs'
+
+export async function capturePage(browser, theme) {
+  const page = await browser.newPage({
+    viewport: {width: 1440, height: 1000}, deviceScaleFactor: 2, colorScheme: theme,
+  })
+  if (theme === 'dark') {
+    // Apply common app theme conventions in the isolated capture context,
+    // including embedded previews that ignore prefers-color-scheme.
+    await page.addInitScript(() => {
+      function setPreference(key) {
+        try {
+          localStorage.setItem(key, 'dark')
+        } catch {
+          // Sandboxed previews can disable storage.
+        }
+      }
+      setPreference('theme')
+      document.addEventListener('DOMContentLoaded', () => {
+        // Some libraries read a namespaced preference again on hydration.
+        for (const script of document.querySelectorAll('script[id*="theme" i]')) {
+          const match = script.textContent.match(/localStorage\.getItem\(["']([\w-]+[:.-]theme)["']\)/)
+          if (match) setPreference(match[1])
+        }
+        const root = document.documentElement
+        root.classList.remove('light')
+        root.classList.add('dark')
+        root.dataset.theme = 'dark'
+      }, {once: true})
+    })
+  }
+  return page
+}
 
 function validatePath(points) {
   let last = -1
@@ -17,7 +50,7 @@ function validatePath(points) {
   }
 }
 
-export async function captureDemo(page, {selector, points, padding = 0}) {
+export async function captureDemo(page, {selector, points, padding = 0}, theme = 'light') {
   validatePath(points)
   const element = page.locator(selector)
   await element.scrollIntoViewIfNeeded()
@@ -37,7 +70,7 @@ export async function captureDemo(page, {selector, points, padding = 0}) {
     const margin = Math.round(shot.width * padding)
     const canvas = createCanvas(shot.width + 2 * margin, shot.height + 2 * margin)
     const ctx = canvas.getContext('2d')
-    ctx.fillStyle = 'white'
+    ctx.fillStyle = palettes[theme].surface
     ctx.fillRect(0, 0, canvas.width, canvas.height)
     ctx.drawImage(shot, margin, margin)
     await writeFile(path, await canvas.encode('png'))
@@ -76,7 +109,8 @@ export async function captureDemo(page, {selector, points, padding = 0}) {
 }
 
 if (process.argv[1] === import.meta.filename) {
-  const {url, cards, focus} = JSON.parse(await readFile(process.argv[2], 'utf8'))
+  const {theme, positionals} = readOptions()
+  const {url, cards, focus} = JSON.parse(await readFile(positionals[0], 'utf8'))
   const browser = await chromium.launch()
   const created = []
   try {
@@ -84,7 +118,7 @@ if (process.argv[1] === import.meta.filename) {
       await mkdir(dir)
       created.push(dir)
     }
-    const page = await browser.newPage({viewport: {width: 1440, height: 1000}, deviceScaleFactor: 2})
+    const page = await capturePage(browser, theme)
     if (focus) await page.clock.install()
     await page.goto(url)
     await page.evaluate(() => document.fonts.ready)
@@ -93,7 +127,7 @@ if (process.argv[1] === import.meta.filename) {
         await page.locator(selector).screenshot({path: `cards/${i}.png`, animations: 'disabled'})
       }
     }
-    if (focus) await captureDemo(page, focus)
+    if (focus) await captureDemo(page, focus, theme)
   } catch (error) {
     for (const dir of created) await rm(dir, {recursive: true, force: true})
     throw error
