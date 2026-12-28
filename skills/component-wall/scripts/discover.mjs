@@ -16,8 +16,11 @@ async function logo(page) {
   // Enlarge the real header artwork, including CSS mask-based brand marks.
   const mark = await page.evaluate(async full => {
     const selector = 'svg, img, [role="img"], [style*="mask-image"]'
-    const visible = el => el.checkVisibility({visibilityProperty: true}) &&
-      el.getBoundingClientRect().width > 1
+    const visible = el => {
+      const box = el.getBoundingClientRect()
+      return box.width > 1 && box.height > 1 &&
+        el.checkVisibility({visibilityProperty: true, opacityProperty: true})
+    }
     const links = Array.from(document.querySelectorAll('header a, nav a, a[href="/"]'))
       .filter(visible)
     const home = links.filter(a => a.origin === location.origin && a.pathname === '/')
@@ -33,7 +36,18 @@ async function logo(page) {
         const box = el.getBoundingClientRect()
         return box.width > 1.5 * box.height
       })
-      const label = header?.innerText.trim()
+      // innerText includes visually clipped accessibility labels. Read
+      // only text that has a visible box all the way up to the link.
+      function lettering(el) {
+        if (!el || !visible(el) || el instanceof SVGElement) return ''
+        const style = getComputedStyle(el)
+        if (style.clip !== 'auto' || style.clipPath === 'inset(50%)') return ''
+        return Array.from(el.childNodes, child => {
+          if (child.nodeType === Node.TEXT_NODE) return child.textContent
+          return child instanceof HTMLElement ? lettering(child) : ''
+        }).join('')
+      }
+      const label = lettering(header).trim()
       if ((!label || /^home$/i.test(label)) && !wide && graphics.length < 2) {
         throw Error('No full header logo found. Use --logo mark or provide the full logo manually.')
       }
