@@ -53,12 +53,14 @@ async function logo(page) {
   await page.screenshot({clip: mark, omitBackground: true, path: 'logo.png', animations: 'disabled'})
 }
 
-async function galleryLink(page) {
+async function galleryLinks(page) {
   return page.evaluate(() => {
     const gallery = /\/(components|blocks|examples|gallery)\/?$/
-    if (gallery.test(location.pathname)) return location.href
-    const links = Array.from(document.links).filter(a => a.origin === location.origin)
-    return links.find(a => gallery.test(a.pathname) && !a.hash)?.href
+    const links = Array.from(document.links)
+      .filter(a => a.origin === location.origin && gallery.test(a.pathname) && !a.hash)
+      .map(a => a.href)
+    if (gallery.test(location.pathname)) links.unshift(location.href)
+    return links
   })
 }
 
@@ -110,12 +112,34 @@ async function hasContent(png) {
   return edges > 70
 }
 
+async function openGallery(page) {
+  const candidates = new Set(await galleryLinks(page))
+  const start = page.url()
+  await logo(page)
+  // Try the requested collection first. An overview can link to a separate
+  // examples page, so follow other gallery links only when no cards appear.
+  candidates.add(start)
+  let attempts = 0
+  for (const href of candidates) {
+    if (++attempts > 5) break
+    try {
+      await visit(page, href)
+    } catch (error) {
+      console.warn('Skipped', href, error.message.split('\n')[0])
+      continue
+    }
+    await page.waitForLoadState('load', {timeout: 10000}).catch(() => {})
+    await page.waitForTimeout(1000)
+    const entries = await page.evaluate(findCards)
+    console.log('Gallery:', page.url(), await page.title(), entries.length, 'candidates')
+    if (entries.length) return entries
+    for (const link of await galleryLinks(page)) candidates.add(link)
+  }
+  throw Error('No component gallery found for ' + start)
+}
+
 async function gallery(page, browser) {
-  await page.waitForLoadState('load', {timeout: 10000}).catch(() => {})
-  await page.waitForTimeout(1000)
-  const entries = await page.evaluate(findCards)
-  console.log('Gallery:', page.url(), await page.title(), entries.length, 'candidates')
-  if (!entries.length) throw Error('No component gallery found at ' + page.url())
+  const entries = await openGallery(page)
   const target = mode === 'wall' ? null : await demonstrate(browser, entries.flatMap(entry => entry.hrefs))
   // Floating feedback widgets and sticky navigation can cover a preview.
   await page.evaluate(() => {
@@ -252,9 +276,6 @@ try {
   const page = await browser.newPage({viewport, deviceScaleFactor: 2, colorScheme: 'light'})
   page.setDefaultTimeout(5000)
   await visit(page, url)
-  const catalog = await galleryLink(page)
-  await logo(page)
-  await visit(page, catalog || url)
   await gallery(page, browser)
 } finally {
   await browser.close()
