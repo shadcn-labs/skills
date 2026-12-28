@@ -85,9 +85,15 @@ function findCards() {
       }
     }
   }
-  return Array.from(links, ([href, crop], index) => {
+  // A details link and a live preview can share a single card.
+  const cards = new Map()
+  for (const [href, crop] of links) {
+    if (!cards.has(crop)) cards.set(crop, [])
+    cards.get(crop).push(href)
+  }
+  return Array.from(cards, ([crop, hrefs], index) => {
     crop.dataset.wallCard = index
-    return {href, index}
+    return {hrefs, index}
   })
 }
 
@@ -110,7 +116,7 @@ async function gallery(page, browser) {
   const entries = await page.evaluate(findCards)
   console.log('Gallery:', page.url(), await page.title(), entries.length, 'candidates')
   if (!entries.length) throw Error('No component gallery found at ' + page.url())
-  const target = mode === 'wall' ? null : await demonstrate(browser, entries.map(entry => entry.href))
+  const target = mode === 'wall' ? null : await demonstrate(browser, entries.flatMap(entry => entry.hrefs))
   // Floating feedback widgets and sticky navigation can cover a preview.
   await page.evaluate(() => {
     for (const node of document.querySelectorAll('body *')) {
@@ -125,8 +131,8 @@ async function gallery(page, browser) {
   // Sample across the gallery so later categories appear alongside the first.
   const count = Math.min(entries.length, 40)
   for (let i = 0; i < count; i++) {
-    const {index, href} = entries[Math.floor(i * entries.length / count)]
-    if (href === target) continue
+    const {index, hrefs} = entries[Math.floor(i * entries.length / count)]
+    if (hrefs.includes(target)) continue
     const card = page.locator('[data-wall-card="' + index + '"]')
     try {
       await card.evaluate(el => el.scrollIntoView({block: 'center', behavior: 'instant'}))
@@ -140,7 +146,7 @@ async function gallery(page, browser) {
         }
       }
     } catch (error) {
-      console.warn('Skipped', href, error.message.split('\n')[0])
+      console.warn('Skipped', hrefs[0], error.message.split('\n')[0])
     }
   }
   if (!saved) throw Error('No visible component previews found at ' + page.url())
