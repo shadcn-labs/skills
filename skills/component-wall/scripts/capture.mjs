@@ -29,6 +29,8 @@ async function captureDemo(page, {selector, points}) {
 
   // A fixed crop keeps the surrounding wall still when the component changes size.
   const clip = box
+  // The approach holds this still, even when the first point clicks or hovers.
+  await page.screenshot({clip, path: 'demo/0.png'})
   const pointer = await page.evaluateHandle(() => {
     const node = document.createElement('div')
     node.style.cssText = 'position:fixed;left:0;top:0;pointer-events:none;z-index:2147483647;filter:drop-shadow(0 1px 2px #0005)'
@@ -56,7 +58,7 @@ async function captureDemo(page, {selector, points}) {
     if (event === 'down') await page.mouse.down()
     if (event === 'up') await page.mouse.up()
     await page.clock.runFor(time(frame + 1) - time(frame))
-    await page.screenshot({clip, path: `demo/${frame}.png`})
+    if (frame > 0) await page.screenshot({clip, path: `demo/${frame}.png`})
   }
 }
 
