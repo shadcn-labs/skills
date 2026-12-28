@@ -113,9 +113,10 @@ async function hasContent(png) {
 async function gallery(page, browser) {
   const start = page.url()
   const links = await galleryLinks(page)
-  // Prefer full galleries over homepage teasers. A deeper URL selects its
-  // own collection, even when the path ends in a category like /charts.
-  const candidates = new Set(new URL(start).pathname === '/' ? [...links, start] : [start, ...links])
+  // Use the requested path to distinguish a homepage from a specific
+  // collection, even when the site redirects / to a localized landing page.
+  const homepage = new URL(url).pathname === '/'
+  const candidates = new Set(homepage ? [...links, start] : [start, ...links])
   await logo(page)
   await mkdir('cards')
   let attempts = 0
