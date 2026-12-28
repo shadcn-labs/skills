@@ -110,13 +110,14 @@ async function hasContent(png) {
   return edges > 70
 }
 
-async function openGallery(page) {
+async function gallery(page, browser) {
   const start = page.url()
   const links = await galleryLinks(page)
   // Prefer full galleries over homepage teasers. A deeper URL selects its
   // own collection, even when the path ends in a category like /charts.
   const candidates = new Set(new URL(start).pathname === '/' ? [...links, start] : [start, ...links])
   await logo(page)
+  await mkdir('cards')
   let attempts = 0
   for (const href of candidates) {
     if (++attempts > 5) break
@@ -130,15 +131,23 @@ async function openGallery(page) {
     await page.waitForTimeout(1000)
     const entries = await page.evaluate(findCards)
     console.log('Gallery:', page.url(), await page.title(), entries.length, 'candidates')
-    if (entries.length) return entries
-    for (const link of await galleryLinks(page)) candidates.add(link)
+    const saved = entries.length ? await captureCards(page, entries) : []
+    if (!saved.length) {
+      for (const link of await galleryLinks(page)) candidates.add(link)
+      continue
+    }
+    await page.close()
+    if (mode !== 'wall') {
+      const target = await demonstrate(browser, entries.flatMap(entry => entry.hrefs))
+      const featured = saved.find(card => card.hrefs.includes(target))
+      if (featured && saved.length > 1) await rm(featured.path)
+    }
+    return
   }
-  throw Error('No component gallery found for ' + start)
+  throw Error('No visible component previews found for ' + start)
 }
 
-async function gallery(page, browser) {
-  const entries = await openGallery(page)
-  const target = mode === 'wall' ? null : await demonstrate(browser, entries.flatMap(entry => entry.hrefs))
+async function captureCards(page, entries) {
   // Floating feedback widgets and sticky navigation can cover a preview.
   await page.evaluate(() => {
     for (const node of document.querySelectorAll('body *')) {
@@ -148,13 +157,11 @@ async function gallery(page, browser) {
       }
     }
   })
-  await mkdir('cards')
-  let saved = 0
+  const saved = []
   // Sample across the gallery so later categories appear alongside the first.
   const count = Math.min(entries.length, 40)
   for (let i = 0; i < count; i++) {
     const {index, hrefs} = entries[Math.floor(i * entries.length / count)]
-    if (hrefs.includes(target)) continue
     const card = page.locator('[data-wall-card="' + index + '"]')
     try {
       await card.evaluate(el => el.scrollIntoView({block: 'center', behavior: 'instant'}))
@@ -162,8 +169,9 @@ async function gallery(page, browser) {
         await page.waitForTimeout(delay)
         const png = await card.screenshot({animations: 'disabled'})
         if (await hasContent(png)) {
-          await writeFile('cards/' + saved + '.png', png)
-          saved++
+          const path = 'cards/' + saved.length + '.png'
+          await writeFile(path, png)
+          saved.push({hrefs, path})
           break
         }
       }
@@ -171,8 +179,8 @@ async function gallery(page, browser) {
       console.warn('Skipped', hrefs[0], error.message.split('\n')[0])
     }
   }
-  if (!saved) throw Error('No visible component previews found at ' + page.url())
-  console.log('Captured', saved, 'cards')
+  console.log('Captured', saved.length, 'cards')
+  return saved
 }
 
 // Look for a plot inside a compact panel. Keep the heading and changing
