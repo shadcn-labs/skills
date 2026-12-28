@@ -31,7 +31,8 @@ async function demoFrames(work) {
     dir = work
     execFileSync('ffmpeg', [
       '-v', 'error', '-nostdin', '-xerror', '-i', resolve(source), '-an',
-      '-vf', `fps=${fps}`, '-frames:v', String(12 * fps + 1), join(dir, '%05d.png'),
+      '-vf', `fps=${fps},scale=round(iw*sar):ih,setsar=1`,
+      '-frames:v', String(12 * fps + 1), join(dir, '%05d.png'),
     ])
   }
   const frames = await images(dir)
