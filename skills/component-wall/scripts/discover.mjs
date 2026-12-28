@@ -20,10 +20,9 @@ async function logo(page) {
       el.getBoundingClientRect().width > 1
     const links = Array.from(document.querySelectorAll('header a, nav a, a[href="/"]'))
       .filter(visible)
-    const home = links.filter(a => a.origin === location.origin &&
-      (a.pathname === '/' || /^\/[a-z]{2}(-[a-z]{2})?\/?$/i.test(a.pathname)))
-    const header = home.find(a => a.querySelector(selector)) || home[0] ||
-      links.find(a => a.querySelector(selector))
+    const home = links.filter(a => a.origin === location.origin && a.pathname === '/')
+    const hasArtwork = a => Array.from(a.querySelectorAll(selector)).some(visible)
+    const header = home.find(hasArtwork) || home[0] || links.find(hasArtwork)
     const graphics = Array.from(header?.querySelectorAll(selector) || []).filter(visible)
     const artwork = graphics[0]
     const layer = document.createElement('div')
