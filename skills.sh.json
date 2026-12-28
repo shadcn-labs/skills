@@ -14,8 +14,8 @@
     },
     {
       "title": "Video Generation",
-      "description": "Generate animated social post videos from a website or brand assets.",
-      "skills": ["post-jump"]
+      "description": "Animate social posts and render component wall videos.",
+      "skills": ["component-wall", "post-jump"]
     },
     {
       "title": "Styling",

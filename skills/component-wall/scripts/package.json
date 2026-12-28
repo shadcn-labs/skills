@@ -1,0 +1,9 @@
+{
+  "private": true,
+  "dependencies": {
+    "@napi-rs/canvas": "1.2.1"
+  },
+  "devDependencies": {
+    "playwright": "1.60.0"
+  }
+}

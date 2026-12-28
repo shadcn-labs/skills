@@ -1,0 +1,26 @@
+{
+  "skill_name": "component-wall",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Make a logo reveal for my UI kit using these component screenshots and logo. Keep the mark still in the middle with a soft fade behind it. Only the wall should move up.",
+      "expected_output": "An eight-second wall video and editable project.",
+      "files": [],
+      "expectations": ["Exports 480 frames at 1920 × 1080 and 60 fps", "Logo fades in and stays centered", "Card positions change only vertically", "No cursor, zoom or UI interaction appears"]
+    },
+    {
+      "id": 2,
+      "prompt": "Use our local example gallery to make a component wall video. Zoom in on the reminder picker and show a drag changing the time. We don't have a recording.",
+      "expected_output": "A focus video using a captured interaction and an editable project.",
+      "files": [],
+      "expectations": ["Captures the actual picker responding to a drag", "Moves continuously from the wide view into one tile", "The time visibly changes while the camera is steady", "Returns to the logo after showing the result"]
+    },
+    {
+      "id": 3,
+      "prompt": "Use my three-second chart hover clip, logo and UI stills for a component reel. Focus on just the chart.",
+      "expected_output": "A nine-second focus video with the supplied chart embedded in the wall.",
+      "files": [],
+      "expectations": ["Uses the clip's first frame for the featured tile", "Shows the hover response in full at 60 fps", "No duplicate chart in the background", "Exports 540 frames and keeps the other cards still during playback"]
+    }
+  ]
+}

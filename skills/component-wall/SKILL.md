@@ -1,0 +1,80 @@
+---
+name: component-wall
+description: >-
+  Render a component wall video from a UI library, website, or screenshots. Use for a vertical scrolling wall behind a fixed logo or a camera push into one card to demonstrate an interaction, including ExpoKit-style component reels.
+compatibility: Node.js 22+, npm, FFmpeg with libx264, ffprobe. Optional Playwright Chromium for browser capture.
+---
+
+> 中文版: [SKILL.zh-CN.md](SKILL.zh-CN.md)
+
+# Render a component wall
+
+Choose one mode per video. If the request names an interaction, use `focus`. For a logo reveal or an unspecified component wall, use `wall`.
+
+- `wall` moves the entire grid upward for eight seconds. The logo fades in at the center over a soft radial fade. Keep the camera fixed and use cursor-free stills throughout.
+- `focus` starts wide, fades the logo away and moves the camera to one tile. At three seconds the camera settles and the interaction starts. Hold the result, then pull back to the logo. The shot lasts six seconds plus the interaction.
+
+## 1. Gather the artwork
+
+Use the supplied files or find the mark in the site's header or project assets. Export the tightly cropped logo with transparency as `logo.png`. Check its contrast on warm white. Use a dark variant for a white mark.
+
+Choose a fresh project directory. Set `SKILL_DIR` to the absolute directory containing this file. Keep the assets, renderer and output together.
+
+```bash
+mkdir component-wall
+cp -R "$SKILL_DIR/scripts" component-wall/renderer
+cd component-wall
+npm ci --prefix renderer --ignore-scripts --no-audit --no-fund
+```
+
+Place the logo here and individual PNG, JPEG or WebP component screenshots in `cards/`. Aim for 30 or more distinct crops, at least 440 px wide. Mix short controls with taller cards. Keep the UI at a consistent scale and exclude browser chrome, pointers and page headings. The renderer adds rounded frames and repeats cards as needed. In `focus`, leave the featured card out of `cards/`. The first interaction frame supplies that tile.
+
+For a codebase, run its preview gallery or build a local page using the actual components. For a URL, inspect the live examples. Use the capture step for any missing screenshots or interaction. Ask for a site, project or assets only if you cannot identify the UI.
+
+## 2. Capture missing assets
+
+Skip this step when the assets are ready. For `focus`, an existing 1 to 12 second clip also works. Crop it to one component with a steady frame, including any opened menu or tooltip. Keep the pointer and the visible response in the crop.
+
+For browser capture, write `capture.json` in the project. Replace the example URL and selectors. Each selector must match one element. Omit `focus` in wall mode and omit `cards` if screenshots already exist.
+
+```json
+{
+  "url": "http://localhost:3000/examples",
+  "cards": ["#calendar", "#wallet", "#chart"],
+  "focus": {
+    "selector": "#reminder-panel",
+    "points": [
+      [0, 0.9, 0.86],
+      [40, 0.52, 0.62, "down"],
+      [105, 0.29, 0.62, "up"],
+      [140, 0.8, 0.8],
+      [179, 0.8, 0.8]
+    ]
+  }
+}
+```
+
+Each point gives the frame, horizontal fraction from the left, vertical fraction from the top and optional mouse action (`click`, `down` or `up`). Start at frame 0 and end at 59 to 719, at 60 fps. Repeat the final position for a readable hold. Choose a stable wrapper that fits a 1440 × 1000 viewport. Include enough space for every state. Use a demo with sample data for actions that change state.
+
+```bash
+./renderer/node_modules/.bin/playwright install chromium --only-shell
+node renderer/capture.mjs capture.json
+```
+
+The capture creates fresh `cards/` and/or `demo/` directories. Move existing ones aside before recapturing. Inspect the first, action and final frames. Check that the pointer hits the intended control, the UI responds and the crop stays fixed. Playwright advances JavaScript time in steps. For CSS or media animation that runs at a different speed, use a real-time recording.
+
+## 3. Render and check
+
+Run the command for the chosen mode. Replace `demo` with the clip path for prerecorded input.
+
+```bash
+node renderer/render.mjs wall
+node renderer/render.mjs focus demo
+```
+
+The renderer verifies dimensions, frame rate and frame count before replacing `component-wall.mp4` or `component-focus.mp4`. Both are silent 1920 × 1080 H.264 videos at 60 fps.
+
+- In `wall`, compare the start, middle and end. Check that card edges travel only vertically, the center mark stays fixed after fading in, and the wall fills the frame.
+- In `focus`, follow the target from the wide shot through the zoom. Check for a seamless transition into the demo, a legible state change and a smooth return. Fix any missed action or cropped content and rerender.
+
+Return the MP4 and the editable project location. Identify the component and interaction used in `focus` and disclose any reconstructed artwork.
