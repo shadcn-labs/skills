@@ -43,7 +43,7 @@ npx skills add https://github.com/shadcn-labs/skills --skill launch-shadcn-regis
 
 ### component-wall
 
-让界面卡片墙在固定居中的标志后方垂直滚动，或将镜头推近一张卡片，演示组件的交互过程。支持组件截图、在线预览或交互录屏。
+提供 UI 组件库网址，即可让组件墙在居中的标志后方垂直滚动，或推近镜头演示图表交互，也可以一次生成两种视频。还支持截图和录屏。
 
 ```bash
 npx skills add https://github.com/shadcn-labs/skills --skill component-wall

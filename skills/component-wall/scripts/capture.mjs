@@ -1,4 +1,5 @@
-import {mkdir, readFile, rm} from 'node:fs/promises'
+import {mkdir, readFile, rm, writeFile} from 'node:fs/promises'
+import {createCanvas, loadImage} from '@napi-rs/canvas'
 import {chromium} from 'playwright'
 import {fps} from './film.mjs'
 
@@ -16,7 +17,7 @@ function validatePath(points) {
   }
 }
 
-async function captureDemo(page, {selector, points}) {
+export async function captureDemo(page, {selector, points, padding = 0}) {
   validatePath(points)
   const element = page.locator(selector)
   await element.scrollIntoViewIfNeeded()
@@ -28,9 +29,21 @@ async function captureDemo(page, {selector, points}) {
   }
 
   // A fixed crop keeps the surrounding wall still when the component changes size.
-  const clip = box
+  async function saveFrame(frame) {
+    const path = `demo/${frame}.png`
+    if (!padding) return page.screenshot({clip: box, path})
+    // Keep labels on the edges of an auto-detected plot inside the rounded tile.
+    const shot = await loadImage(await page.screenshot({clip: box}))
+    const margin = Math.round(shot.width * padding)
+    const canvas = createCanvas(shot.width + 2 * margin, shot.height + 2 * margin)
+    const ctx = canvas.getContext('2d')
+    ctx.fillStyle = 'white'
+    ctx.fillRect(0, 0, canvas.width, canvas.height)
+    ctx.drawImage(shot, margin, margin)
+    await writeFile(path, await canvas.encode('png'))
+  }
   // The approach holds this still, even when the first point clicks or hovers.
-  await page.screenshot({clip, path: 'demo/0.png'})
+  await saveFrame(0)
   const pointer = await page.evaluateHandle(() => {
     const node = document.createElement('div')
     node.style.cssText = 'position:fixed;left:0;top:0;pointer-events:none;z-index:2147483647;filter:drop-shadow(0 1px 2px #0005)'
@@ -58,31 +71,33 @@ async function captureDemo(page, {selector, points}) {
     if (event === 'down') await page.mouse.down()
     if (event === 'up') await page.mouse.up()
     await page.clock.runFor(time(frame + 1) - time(frame))
-    if (frame > 0) await page.screenshot({clip, path: `demo/${frame}.png`})
+    if (frame > 0) await saveFrame(frame)
   }
 }
 
-const {url, cards, focus} = JSON.parse(await readFile(process.argv[2], 'utf8'))
-const browser = await chromium.launch()
-const created = []
-try {
-  for (const dir of [cards?.length && 'cards', focus && 'demo'].filter(Boolean)) {
-    await mkdir(dir)
-    created.push(dir)
-  }
-  const page = await browser.newPage({viewport: {width: 1440, height: 1000}, deviceScaleFactor: 2})
-  if (focus) await page.clock.install()
-  await page.goto(url)
-  await page.evaluate(() => document.fonts.ready)
-  if (cards?.length) {
-    for (const [i, selector] of cards.entries()) {
-      await page.locator(selector).screenshot({path: `cards/${i}.png`, animations: 'disabled'})
+if (process.argv[1] === import.meta.filename) {
+  const {url, cards, focus} = JSON.parse(await readFile(process.argv[2], 'utf8'))
+  const browser = await chromium.launch()
+  const created = []
+  try {
+    for (const dir of [cards?.length && 'cards', focus && 'demo'].filter(Boolean)) {
+      await mkdir(dir)
+      created.push(dir)
     }
+    const page = await browser.newPage({viewport: {width: 1440, height: 1000}, deviceScaleFactor: 2})
+    if (focus) await page.clock.install()
+    await page.goto(url)
+    await page.evaluate(() => document.fonts.ready)
+    if (cards?.length) {
+      for (const [i, selector] of cards.entries()) {
+        await page.locator(selector).screenshot({path: `cards/${i}.png`, animations: 'disabled'})
+      }
+    }
+    if (focus) await captureDemo(page, focus)
+  } catch (error) {
+    for (const dir of created) await rm(dir, {recursive: true, force: true})
+    throw error
+  } finally {
+    await browser.close()
   }
-  if (focus) await captureDemo(page, focus)
-} catch (error) {
-  for (const dir of created) await rm(dir, {recursive: true, force: true})
-  throw error
-} finally {
-  await browser.close()
 }

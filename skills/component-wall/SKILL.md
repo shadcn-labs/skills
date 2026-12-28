@@ -1,24 +1,36 @@
 ---
 name: component-wall
 description: >-
-  Render a component wall video from a UI library, website, or screenshots. Use for a vertical scrolling wall behind a fixed logo or a camera push into one card to demonstrate an interaction, including ExpoKit-style component reels.
-compatibility: Node.js 22+, npm, FFmpeg with libx264, ffprobe. Optional Playwright Chromium for browser capture.
+  Render a component wall video from just a UI library URL, or use supplied screenshots. Use for a vertical scrolling wall behind a fixed logo or a camera push into one card to demonstrate an interaction, including ExpoKit-style component reels.
+compatibility: Node.js 22+, npm, FFmpeg with libx264, ffprobe. Website mode installs Playwright Chromium.
 ---
 
 > 中文版: [SKILL.zh-CN.md](SKILL.zh-CN.md)
 
 # Render a component wall
 
-Choose one mode per video. If the request names an interaction, use `focus`. For a logo reveal or an unspecified component wall, use `wall`.
+Use `wall` by default, `focus` for an interaction or `both` for two separate videos.
 
 - `wall` moves the entire grid upward for eight seconds. The logo fades in at the center over a soft radial fade. Keep the camera fixed and use cursor-free stills throughout.
 - `focus` starts wide, fades the logo away and moves the camera to one tile. At three seconds the camera settles and the interaction starts. Hold the result, then pull back to the logo. The shot lasts six seconds plus the interaction.
 
-## 1. Gather the artwork
+## Start with a website
+
+The only required input is the website URL. Set `SKILL_DIR` to the absolute directory containing this file and `SITE_URL` to the supplied URL. Run one command from the desired output directory. Append `focus` or `both` when requested.
+
+```bash
+node "$SKILL_DIR/scripts/website.mjs" "$SITE_URL"
+```
+
+The command creates a fresh project, installs its dependencies, finds the header mark or icon, and captures up to 40 previews from the site or its linked component gallery. For `focus`, it tries up to six example pages, checks for a visible response to hovering at different positions and records a three-second chart interaction. It prints the project path and the selected page.
+
+Use the bundled command directly. Skip the manual setup and go to the output checks in step 3. If discovery fails, report the missing mark, gallery or responsive chart. A public gallery URL can help when the homepage lacks a gallery link. Use the manual workflow for supplied assets, a local project or a specific interaction.
+
+## 1. Gather the artwork manually
 
 Use the supplied files or find the mark in the site's header or project assets. Export the tightly cropped logo with transparency as `logo.png`. Check its contrast on warm white. Use a dark variant for a white mark.
 
-Choose a fresh project directory. Set `SKILL_DIR` to the absolute directory containing this file. Keep the assets, renderer and output together.
+Choose a fresh project directory. Keep the assets, renderer and output together.
 
 ```bash
 mkdir component-wall
@@ -29,7 +41,7 @@ npm ci --prefix renderer --ignore-scripts --no-audit --no-fund
 
 Place the logo here and individual PNG, JPEG or WebP component screenshots in `cards/`. Aim for 30 or more distinct crops, at least 440 px wide. Mix short controls with taller cards. Keep the UI at a consistent scale and exclude browser chrome, pointers and page headings. The renderer adds rounded frames and repeats cards as needed. In `focus`, leave the featured card out of `cards/`. The first interaction frame supplies that tile.
 
-For a codebase, run its preview gallery or build a local page using the actual components. For a URL, inspect the live examples. Use the capture step for any missing screenshots or interaction. Ask for a site, project or assets only if you cannot identify the UI.
+For a codebase, run its preview gallery or build a local page using the actual components. Use the capture step for any missing screenshots or interaction.
 
 ## 2. Capture missing assets
 

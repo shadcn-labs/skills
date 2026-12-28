@@ -1,0 +1,252 @@
+import {mkdir, rm, writeFile} from 'node:fs/promises'
+import {createCanvas, loadImage} from '@napi-rs/canvas'
+import {chromium} from 'playwright'
+import {captureDemo} from './capture.mjs'
+
+const [url, mode] = process.argv.slice(2)
+const viewport = {width: 1440, height: 1000}
+
+async function visit(page, url) {
+  const response = await page.goto(url, {waitUntil: 'domcontentloaded', timeout: 30000})
+  if (!response?.ok()) throw Error('Unable to open ' + url + ': ' + response?.status())
+  await page.evaluate(() => document.fonts.ready)
+}
+
+async function logo(page) {
+  // Enlarge the real header artwork, including CSS mask-based brand marks.
+  const mark = await page.evaluate(async () => {
+    const header = document.querySelector('a[href="/"], header a, nav a')
+    const artwork = header?.querySelector('svg, img, [role="img"], [style*="mask-image"]')
+    const layer = document.createElement('div')
+    const icon = document.querySelector('link[rel="apple-touch-icon"], link[rel~="icon"]')
+    let node
+    if (artwork) {
+      node = artwork.cloneNode(true)
+      const box = artwork.getBoundingClientRect()
+      node.style.width = Math.round(240 * (box.width / box.height || 1)) + 'px'
+      node.style.height = '240px'
+      node.style.maxWidth = 'none'
+    } else if (icon) {
+      node = new Image(240, 240)
+      node.src = icon.href
+    } else {
+      throw Error('No header mark or site icon found')
+    }
+    layer.style.cssText = 'position:fixed;inset:0;z-index:2147483647;color:#111;display:flex;align-items:center;justify-content:center'
+    layer.append(node)
+    document.body.append(layer)
+    document.documentElement.style.background = 'transparent'
+    document.body.style.background = 'transparent'
+    for (const child of document.body.children) {
+      if (child !== layer) child.style.visibility = 'hidden'
+    }
+    if (node instanceof HTMLImageElement) await node.decode()
+    const mask = getComputedStyle(node).maskImage.match(/^url\("(.+)"\)$/)
+    if (mask) {
+      const image = new Image()
+      image.src = mask[1]
+      await image.decode()
+    }
+    const {x, y, width, height} = node.getBoundingClientRect()
+    return {x, y, width, height}
+  })
+  await page.screenshot({clip: mark, omitBackground: true, path: 'logo.png', animations: 'disabled'})
+}
+
+async function galleryLink(page) {
+  return page.evaluate(() => {
+    const links = Array.from(document.links).filter(a => a.origin === location.origin)
+    return links.find(a => /\/(components|blocks|examples|gallery)\/?$/.test(a.pathname) && !a.hash)?.href
+  })
+}
+
+// An example link may wrap the artwork, sit over it, or just label it.
+function findCards() {
+  const links = new Map()
+  for (const a of document.links) {
+    if (a.origin !== location.origin || !/\/(components|blocks|examples|gallery|preview)\/[^/]/.test(a.pathname)) continue
+    if (a.closest('header, nav, footer, aside')) continue
+    let box = a
+    while (box && (box.offsetWidth < 210 || box.offsetHeight < 120)) box = box.parentElement
+    if (!box || box.offsetWidth > 900 || box.offsetHeight > 800) continue
+    const preview = Array.from(box.children).find(child =>
+      child.offsetWidth >= 210 && child.offsetHeight >= 120 && child.offsetHeight < box.offsetHeight)
+    const crop = preview || box
+    if (crop.offsetWidth / crop.offsetHeight > 3) continue
+    links.set(a.href, crop)
+  }
+  if (!links.size) {
+    for (const img of document.querySelectorAll('main img, main iframe')) {
+      if (img.src && new URL(img.src).origin === location.origin &&
+          img.offsetWidth >= 210 && img.offsetHeight >= 120 && img.offsetWidth <= 900) {
+        links.set(img.src, img)
+      }
+    }
+  }
+  return Array.from(links, ([href, crop], index) => {
+    crop.dataset.wallCard = index
+    return {href, index}
+  })
+}
+
+// Reject unloaded previews and flat placeholder gradients.
+async function hasContent(png) {
+  const canvas = createCanvas(160, 100)
+  const ctx = canvas.getContext('2d')
+  ctx.drawImage(await loadImage(png), 0, 0, 160, 100)
+  const pixels = ctx.getImageData(8, 5, 144, 90).data
+  let edges = 0
+  for (let i = 4; i < pixels.length; i += 4) {
+    if (Math.abs(pixels[i] - pixels[i - 4]) > 24) edges++
+  }
+  return edges > 70
+}
+
+async function gallery(page, browser) {
+  await page.waitForLoadState('load', {timeout: 10000}).catch(() => {})
+  await page.waitForTimeout(1000)
+  const entries = await page.evaluate(findCards)
+  console.log('Gallery:', page.url(), await page.title(), entries.length, 'candidates')
+  if (!entries.length) throw Error('No component gallery found at ' + page.url())
+  const target = mode === 'wall' ? null : await demonstrate(browser, entries.map(entry => entry.href))
+  // Floating feedback widgets and sticky navigation can cover a preview.
+  await page.evaluate(() => {
+    for (const node of document.querySelectorAll('body *')) {
+      if (node.closest('[data-wall-card]') || node.querySelector('[data-wall-card]')) continue
+      if (['fixed', 'sticky'].includes(getComputedStyle(node).position)) {
+        node.style.setProperty('visibility', 'hidden', 'important')
+      }
+    }
+  })
+  await mkdir('cards')
+  let saved = 0
+  // Sample across the gallery so later categories appear alongside the first.
+  const count = Math.min(entries.length, 40)
+  for (let i = 0; i < count; i++) {
+    const {index, href} = entries[Math.floor(i * entries.length / count)]
+    if (href === target) continue
+    const card = page.locator('[data-wall-card="' + index + '"]')
+    try {
+      await card.evaluate(el => el.scrollIntoView({block: 'center', behavior: 'instant'}))
+      for (const delay of [350, 900, 1600]) {
+        await page.waitForTimeout(delay)
+        const png = await card.screenshot({animations: 'disabled'})
+        if (await hasContent(png)) {
+          await writeFile('cards/' + saved + '.png', png)
+          saved++
+          break
+        }
+      }
+    } catch (error) {
+      console.warn('Skipped', href, error.message.split('\n')[0])
+    }
+  }
+  if (!saved) throw Error('No visible component previews found at ' + page.url())
+  console.log('Captured', saved, 'cards')
+}
+
+// Look for a plot inside a compact panel. Keep the heading and changing
+// readouts in the crop, stopping before the surrounding docs and toolbars.
+function findPlot() {
+  const area = node => {
+    const {width, height} = node.getBoundingClientRect()
+    return width * height
+  }
+  const plots = Array.from(document.querySelectorAll('svg, canvas, [role="application"], [data-chart]'))
+    .filter(node => {
+      const {width, height} = node.getBoundingClientRect()
+      return width >= 200 && height >= 80 && width < 1100 && height < 700 &&
+        !node.closest('a, nav, footer, [inert]')
+    })
+    .sort((a, b) => area(b) - area(a))
+  if (!plots.length) return
+  const plot = plots[0]
+  const bounds = plot.getBoundingClientRect()
+  let crop = plot
+  for (let parent = plot.parentElement; parent; parent = parent.parentElement) {
+    const box = parent.getBoundingClientRect()
+    if (box.width > bounds.width + 180 || box.height > bounds.height + 300 ||
+        box.height > 780 || parent.querySelector('h1, pre, nav')) break
+    if (box.width >= bounds.width && box.height >= bounds.height) crop = parent
+    const rounded = parseFloat(getComputedStyle(parent).borderRadius) >= 10
+    if (parent.matches('[data-slot="card"], article') || (rounded && box.height > bounds.height + 40)) break
+  }
+  crop.dataset.wallFocus = ''
+  crop.scrollIntoView({block: 'center', behavior: 'instant'})
+  const box = crop.getBoundingClientRect()
+  const rect = plot.getBoundingClientRect()
+  const point = (frame, fraction) => [
+    frame, (rect.left - box.left + fraction * rect.width) / box.width,
+    (rect.top - box.top + rect.height * 0.48) / box.height,
+  ]
+  return {
+    selector: '[data-wall-focus]',
+    padding: 0.04,
+    points: [[0, 0.1, 0.92], point(28, 0.22), point(42, 0.22), point(112, 0.88),
+      point(132, 0.88), point(160, 0.66), point(179, 0.66)],
+  }
+}
+
+async function responds(page, focus) {
+  const clip = await page.locator(focus.selector).boundingBox()
+  async function sample([, x, y]) {
+    await page.mouse.move(clip.x + x * clip.width, clip.y + y * clip.height)
+    await page.waitForTimeout(350)
+    const image = await loadImage(await page.screenshot({clip}))
+    const canvas = createCanvas(320, 200)
+    const ctx = canvas.getContext('2d')
+    ctx.drawImage(image, 0, 0, 320, 200)
+    return ctx.getImageData(0, 0, 320, 200).data
+  }
+  // Compare two positions before adding the visible cursor.
+  const left = await sample(focus.points[1])
+  const right = await sample(focus.points[3])
+  const back = await sample(focus.points[1])
+  await page.mouse.move(0, 0)
+  await page.waitForTimeout(400)
+  let changes = 0
+  for (let i = 0; i < left.length; i += 4) {
+    if (Math.abs(left[i] - right[i]) > 24 && Math.abs(left[i] - back[i]) < 10) changes++
+  }
+  return changes > 50
+}
+
+async function demonstrate(browser, links) {
+  const candidates = links.filter(href => /chart|graph|heatmap|trend|plot/i.test(new URL(href).pathname))
+  await mkdir('demo')
+  for (const href of [...new Set([...candidates, ...links])].slice(0, 6)) {
+    const page = await browser.newPage({viewport, deviceScaleFactor: 2, colorScheme: 'light'})
+    page.setDefaultTimeout(5000)
+    try {
+      console.log('Checking hover:', href)
+      await page.clock.install()
+      await visit(page, href)
+      await page.waitForTimeout(2200)
+      const focus = await page.evaluate(findPlot)
+      if (!focus || !await responds(page, focus)) continue
+      console.log('Recording:', href, await page.title())
+      await captureDemo(page, focus)
+      return href
+    } catch (error) {
+      console.warn('Skipped', href, error.message.split('\n')[0])
+      await rm('demo', {recursive: true, force: true})
+      await mkdir('demo')
+    } finally {
+      await page.close()
+    }
+  }
+  throw Error('No responsive chart found. Try wall mode or supply a demo clip.')
+}
+
+const browser = await chromium.launch()
+try {
+  const page = await browser.newPage({viewport, deviceScaleFactor: 2, colorScheme: 'light'})
+  page.setDefaultTimeout(5000)
+  await visit(page, url)
+  const catalog = await galleryLink(page)
+  await logo(page)
+  await visit(page, catalog || url)
+  await gallery(page, browser)
+} finally {
+  await browser.close()
+}

@@ -21,6 +21,20 @@
       "expected_output": "A nine-second focus video with the supplied chart embedded in the wall.",
       "files": [],
       "expectations": ["Uses the clip's first frame for the featured tile", "Shows the hover response in full at 60 fps", "No duplicate chart in the background", "Exports 540 frames and keeps the other cards still during playback"]
+    },
+    {
+      "id": 4,
+      "prompt": "Make both component wall videos for https://detentui.com/ using only the skill and this URL.",
+      "expected_output": "A wall and a focus MP4 from a fresh URL-only project.",
+      "files": [],
+      "expectations": ["Uses the bundled website command without custom code, selectors or supplied files", "Shows the Detent mark over distinct UI previews", "Wall is cursor-free with only vertical motion", "Focus shows live chart values changing in a steady crop"]
+    },
+    {
+      "id": 5,
+      "prompt": "Use just https://www.paneloui.com/ to render both styles of component wall video.",
+      "expected_output": "A wall and a focus MP4 from a fresh URL-only project.",
+      "files": [],
+      "expectations": ["Uses the bundled website command without custom code, selectors or supplied files", "Displays the Panelo mark and loaded gallery previews", "Wall stays wide and has no pointer", "Focus demonstrates a real hover interaction and returns to the logo", "Exports both videos at 1920 × 1080 and 60 fps"]
     }
   ]
 }

@@ -43,7 +43,7 @@ npx skills add https://github.com/shadcn-labs/skills --skill launch-shadcn-regis
 
 ### component-wall
 
-Scroll a wall of UI cards vertically behind a fixed, centered logo, or zoom into one card and show how it works. Use component screenshots, a live preview or a recorded interaction.
+Give the skill a UI library URL to scroll its components behind a centered logo, zoom into a live chart interaction, or render both videos. It also accepts screenshots and recordings.
 
 ```bash
 npx skills add https://github.com/shadcn-labs/skills --skill component-wall
