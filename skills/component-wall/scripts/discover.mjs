@@ -35,14 +35,20 @@ async function logo(page) {
         const box = el.getBoundingClientRect()
         return box.width > 1.5 * box.height
       })
-      // innerText includes visually clipped accessibility labels. Read
-      // only text that has a visible box all the way up to the link.
+      // A display:contents wrapper has no box. Check its text fragments
+      // directly, while excluding clipped accessibility labels.
       function lettering(el) {
-        if (!el || !visible(el) || el instanceof SVGElement) return ''
+        if (!el || el instanceof SVGElement) return ''
         const style = getComputedStyle(el)
+        if (style.display !== 'contents' && !visible(el)) return ''
         if (style.clip !== 'auto' || style.clipPath === 'inset(50%)') return ''
         return Array.from(el.childNodes, child => {
-          if (child.nodeType === Node.TEXT_NODE) return child.textContent
+          if (child.nodeType === Node.TEXT_NODE && style.visibility === 'visible') {
+            const range = document.createRange()
+            range.selectNodeContents(child)
+            const box = range.getBoundingClientRect()
+            return box.width > 1 && box.height > 1 ? child.textContent : ''
+          }
           return child instanceof HTMLElement ? lettering(child) : ''
         }).join('')
       }
