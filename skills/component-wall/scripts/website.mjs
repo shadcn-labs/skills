@@ -1,4 +1,5 @@
 import {execFileSync} from 'node:child_process'
+import {existsSync} from 'node:fs'
 import {copyFile, mkdir, mkdtemp, readdir} from 'node:fs/promises'
 import {join, resolve} from 'node:path'
 
@@ -28,4 +29,9 @@ function run(...args) {
 run('renderer/node_modules/playwright/cli.js', 'install', 'chromium', '--only-shell')
 run('renderer/discover.mjs', input, mode)
 if (mode !== 'focus') run('renderer/render.mjs', 'wall')
-if (mode !== 'wall') run('renderer/render.mjs', 'focus', 'demo')
+if (mode !== 'wall') {
+  if (!existsSync(join(project, 'demo', '0.png'))) {
+    throw Error('Wall video saved. Focus skipped because no chart responded to hover.')
+  }
+  run('renderer/render.mjs', 'focus', 'demo')
+}

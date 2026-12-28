@@ -24,7 +24,7 @@ node "$SKILL_DIR/scripts/website.mjs" "$SITE_URL"
 
 The command creates a fresh project, installs its dependencies, finds the header mark or icon, and captures up to 40 previews from the site or its linked component gallery. For `focus`, it tries up to six example pages, checks for a visible response to hovering at different positions and records a three-second chart interaction. It prints the project path and the selected page.
 
-Use the bundled command directly. Skip the manual setup and go to the output checks in step 3. If discovery fails, report the missing mark, gallery or responsive chart. A public gallery URL can help when the homepage lacks a gallery link. Use the manual workflow for supplied assets, a local project or a specific interaction.
+Use the bundled command directly. Skip the manual setup and go to the output checks in step 3. If discovery fails, report the missing mark, gallery or responsive chart. If `both` finds no responsive chart, the command saves the wall before reporting the focus error. Deliver that video. A public gallery URL can help when the homepage lacks a gallery link. Use the manual workflow for supplied assets, a local project or a specific interaction.
 
 ## 1. Gather the artwork manually
 

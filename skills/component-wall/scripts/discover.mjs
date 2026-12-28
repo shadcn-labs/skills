@@ -237,7 +237,8 @@ async function demonstrate(browser, links) {
       await page.close()
     }
   }
-  throw Error('No responsive chart found. Try wall mode or supply a demo clip.')
+  if (mode === 'focus') throw Error('No responsive chart found. Try wall mode or supply a demo clip.')
+  return null
 }
 
 const browser = await chromium.launch()
