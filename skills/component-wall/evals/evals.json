@@ -35,6 +35,20 @@
       "expected_output": "A wall and a focus MP4 from a fresh URL-only project.",
       "files": [],
       "expectations": ["Uses the bundled website command without custom code, selectors or supplied files", "Displays the Panelo mark and loaded gallery previews", "Wall stays wide and has no pointer", "Focus demonstrates a real hover interaction and returns to the logo", "Exports both videos at 1920 × 1080 and 60 fps"]
+    },
+    {
+      "id": 6,
+      "prompt": "Make both videos from https://detentui.com/ with four columns and the full logo, including the name.",
+      "expected_output": "A four-column wall and focus video with the full Detent header logo.",
+      "files": [],
+      "expectations": ["Both wide shots show exactly four complete, equal-width columns", "The original Detent icon and lettering appear together at center", "Focus zooms in on a working component and returns to the same layout"]
+    },
+    {
+      "id": 7,
+      "prompt": "Render a scrolling wall from https://www.paneloui.com/ with five columns and just the icon.",
+      "expected_output": "A five-column wall with the Panelo symbol.",
+      "files": [],
+      "expectations": ["Fits five equal columns without partial columns at the sides", "The centered mark excludes the name", "The only input besides the URL is the requested layout and logo choice"]
     }
   ]
 }

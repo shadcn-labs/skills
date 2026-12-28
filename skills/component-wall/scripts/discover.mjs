@@ -3,7 +3,7 @@ import {createCanvas, loadImage} from '@napi-rs/canvas'
 import {chromium} from 'playwright'
 import {captureDemo} from './capture.mjs'
 
-const [url, mode] = process.argv.slice(2)
+const [url, mode, logoStyle = 'mark'] = process.argv.slice(2)
 const viewport = {width: 1440, height: 1000}
 
 async function visit(page, url) {
@@ -14,13 +14,38 @@ async function visit(page, url) {
 
 async function logo(page) {
   // Enlarge the real header artwork, including CSS mask-based brand marks.
-  const mark = await page.evaluate(async () => {
-    const header = document.querySelector('a[href="/"], header a, nav a')
-    const artwork = header?.querySelector('svg, img, [role="img"], [style*="mask-image"]')
+  const mark = await page.evaluate(async full => {
+    const selector = 'svg, img, [role="img"], [style*="mask-image"]'
+    const visible = el => el.checkVisibility({visibilityProperty: true}) &&
+      el.getBoundingClientRect().width > 1
+    const links = Array.from(document.querySelectorAll('header a, nav a, a[href="/"]'))
+      .filter(visible)
+    const home = links.filter(a => a.origin === location.origin &&
+      (a.pathname === '/' || /^\/[a-z]{2}(-[a-z]{2})?\/?$/i.test(a.pathname)))
+    const header = home.find(a => a.querySelector(selector)) || home[0] ||
+      links.find(a => a.querySelector(selector))
+    const graphics = Array.from(header?.querySelectorAll(selector) || []).filter(visible)
+    const artwork = graphics[0]
     const layer = document.createElement('div')
     const icon = document.querySelector('link[rel="apple-touch-icon"], link[rel~="icon"]')
     let node
-    if (artwork) {
+    if (full) {
+      const wide = graphics.some(el => {
+        const box = el.getBoundingClientRect()
+        return box.width > 1.5 * box.height
+      })
+      const label = header?.innerText.trim()
+      if ((!label || /^home$/i.test(label)) && !wide && graphics.length < 2) {
+        throw Error('No full header logo found. Use --logo mark or provide the full logo manually.')
+      }
+      // Preserve the site's typography, artwork and gap as a single unit.
+      node = header.cloneNode(true)
+      Object.assign(node.style, {
+        padding: '0', margin: '0', width: 'max-content', height: 'auto',
+        fontFamily: getComputedStyle(header).fontFamily,
+        fontSize: getComputedStyle(header).fontSize,
+      })
+    } else if (artwork) {
       node = artwork.cloneNode(true)
       const box = artwork.getBoundingClientRect()
       node.style.width = Math.round(240 * (box.width / box.height || 1)) + 'px'
@@ -40,16 +65,28 @@ async function logo(page) {
     for (const child of document.body.children) {
       if (child !== layer) child.style.visibility = 'hidden'
     }
-    if (node instanceof HTMLImageElement) await node.decode()
-    const mask = getComputedStyle(node).maskImage.match(/^url\("(.+)"\)$/)
-    if (mask) {
-      const image = new Image()
-      image.src = mask[1]
-      await image.decode()
+    for (const el of [node, ...node.querySelectorAll(selector)]) {
+      if (el instanceof HTMLImageElement) {
+        el.loading = 'eager'
+        await el.decode()
+      }
+      const mask = getComputedStyle(el).maskImage.match(/^url\("(.+)"\)$/)
+      if (mask) {
+        const image = new Image()
+        image.src = mask[1]
+        await image.decode()
+      }
+    }
+    if (full) {
+      await document.fonts.ready
+      const box = node.getBoundingClientRect()
+      if (!box.width || !box.height) throw Error('The full header logo is hidden')
+      node.style.transform = 'scale(' + Math.min(960 / box.width, 240 / box.height) + ')'
+      node.style.transformOrigin = 'center'
     }
     const {x, y, width, height} = node.getBoundingClientRect()
     return {x, y, width, height}
-  })
+  }, logoStyle === 'full')
   await page.screenshot({clip: mark, omitBackground: true, path: 'logo.png', animations: 'disabled'})
 }
 

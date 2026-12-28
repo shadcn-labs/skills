@@ -5,10 +5,12 @@ import {join, resolve} from 'node:path'
 import {pipeline} from 'node:stream/promises'
 import {loadImage} from '@napi-rs/canvas'
 import {createFilm, fps, height, width} from './film.mjs'
+import {readOptions} from './options.mjs'
 
-const [mode, source] = process.argv.slice(2)
-if (!(mode === 'wall' && !source) && !(mode === 'focus' && source)) {
-  throw Error('Usage: node renderer/render.mjs wall | focus <demo.mp4 or frame directory>')
+const {columns, positionals} = readOptions()
+const [mode, source] = positionals
+if (positionals.length > 2 || !((mode === 'wall' && !source) || (mode === 'focus' && source))) {
+  throw Error('Usage: node renderer/render.mjs (wall | focus <demo.mp4 or frame directory>) [--columns N]')
 }
 
 async function image(path) {
@@ -73,7 +75,7 @@ const work = await mkdtemp('.render-')
 try {
   const frames = await demoFrames(work)
   const first = frames.length ? await image(frames[0]) : null
-  const film = createFilm(logo, await Promise.all(cards.map(image)), first, frames.length)
+  const film = createFilm(logo, await Promise.all(cards.map(image)), first, frames.length, columns)
   const output = `component-${mode}.mp4`
   const movie = join(work, output)
   await encode(movie, film, first, frames)

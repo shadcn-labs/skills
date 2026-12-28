@@ -22,13 +22,22 @@ The only required input is the website URL. Set `SKILL_DIR` to the absolute dire
 node "$SKILL_DIR/scripts/website.mjs" "$SITE_URL"
 ```
 
+Use the requested column count and logo style in either mode. For example, to render both videos with four columns and the full header logo, run:
+
+```bash
+node "$SKILL_DIR/scripts/website.mjs" "$SITE_URL" both --columns 4 --logo full
+```
+
+- `--columns N` fits 1–24 equal-width columns across the wide shot (default 4). Card sizes adjust automatically. Use fewer columns for larger previews.
+- `--logo mark` uses the site icon or header mark by default. Use `--logo full` for the complete header branding, including the name. If the site only exposes an icon, ask for the full artwork.
+
 The command creates a fresh project, installs its dependencies, finds the header mark or icon, and captures up to 40 previews from the site or its linked component gallery. For `focus`, it tries up to six example pages, checks for a visible response to hovering at different positions and records a three-second chart interaction. It prints the project path and the selected page.
 
 Use the bundled command directly. Skip the manual setup and go to the output checks in step 3. If discovery fails, report the missing mark, gallery or responsive chart. If `both` finds no responsive chart, the command saves the wall before reporting the focus error. Deliver that video. A public gallery URL can help when the homepage lacks a gallery link. Use the manual workflow for supplied assets, a local project or a specific interaction.
 
 ## 1. Gather the artwork manually
 
-Use the supplied files or find the mark in the site's header or project assets. Export the tightly cropped logo with transparency as `logo.png`. Check its contrast on warm white. Use a dark variant for a white mark.
+Use the requested mark or full logo from supplied files, the site's header or project assets. Export the tightly cropped logo with transparency as `logo.png`. Check its contrast on warm white. Use a dark variant for a white mark.
 
 Choose a fresh project directory. Keep the assets, renderer and output together.
 
@@ -77,7 +86,7 @@ The capture creates fresh `cards/` and/or `demo/` directories. Move existing one
 
 ## 3. Render and check
 
-Run the command for the chosen mode. Replace `demo` with the clip path for prerecorded input.
+Run the command for the chosen mode. Replace `demo` with the clip path for prerecorded input. Append `--columns N` to either command to set the count on each render. The renderer uses the artwork in `logo.png`.
 
 ```bash
 node renderer/render.mjs wall
@@ -86,7 +95,7 @@ node renderer/render.mjs focus demo
 
 The renderer verifies dimensions, frame rate and frame count before replacing `component-wall.mp4` or `component-focus.mp4`. Both are silent 1920 × 1080 H.264 videos at 60 fps.
 
-- In `wall`, compare the start, middle and end. Check that card edges travel only vertically, the center mark stays fixed after fading in, and the wall fills the frame.
+- In `wall`, compare the start, middle and end. Check that the requested number of columns fits across the frame with equal widths, card edges travel only vertically, and the requested logo stays centered after fading in.
 - In `focus`, follow the target from the wide shot through the zoom. Check for a seamless transition into the demo, a legible state change and a smooth return. Fix any missed action or cropped content and rerender.
 
 Return the MP4 and the editable project location. Identify the component and interaction used in `focus` and disclose any reconstructed artwork.
