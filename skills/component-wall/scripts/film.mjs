@@ -24,7 +24,7 @@ function tile(image, x, y) {
 
 // Fill the seven central columns before reusing cards at the edges.
 // Extra columns on the left cover the pan to tall, lightly zoomed demos.
-function layout(cards, demo, travel) {
+function layout(cards, target, travel) {
   const columns = [
     [-3, -145], [-2, 60], [-1, 120], [0, -34], [1, -126], [2, 72], [3, -58],
     [4, 106], [-4, -96], [-5, 100], [-6, -75],
@@ -48,13 +48,11 @@ function layout(cards, demo, travel) {
   }
   for (const [col, offset] of columns) {
     const x = centerX + col * pitch
-    const middle = x === targetX && demo
-      ? tile(demo, targetX, targetY)
-      : take(x, centerY + offset)
+    const middle = x === targetX && target ? target : take(x, centerY + offset)
     tiles.push(middle)
     let top = middle.y - middle.h / 2
     let bottom = middle.y + middle.h / 2
-    while (top > (demo ? -travel : 0)) {
+    while (top > (target ? -travel : 0)) {
       const above = take(x, top - gap)
       above.y = top - gap - above.h / 2
       top = above.y - above.h / 2
@@ -87,7 +85,8 @@ function drawTile(ctx, image, x, y, h, scale) {
   rounded(ctx, left - inset, top - inset, w + 2 * inset, h + 2 * inset, 26 * scale, '#e9e9e6')
   rounded(ctx, left, top, w, h, 15 * scale, '#fff')
   ctx.clip()
-  ctx.drawImage(image, left, top, w, h)
+  const imageWidth = Math.min(w, h * image.width / image.height)
+  ctx.drawImage(image, x - imageWidth / 2, top, imageWidth, h)
   ctx.restore()
 }
 
@@ -117,9 +116,11 @@ export function createFilm(logo, cards, demo, demoFrames) {
   const start = 3 * fps
   const end = start + demoFrames
   const length = demo ? end + 3 * fps : 8 * fps
-  const tiles = layout(cards, demo, demo ? 90 : drift * length / fps)
-  const zoom = demo ? Math.min(740 / tileWidth, 810 * demo.width / (tileWidth * demo.height)) : 1
-  if (demo && zoom <= 1) throw Error('Crop the demo to a single component before rendering')
+  const target = demo && tile(demo, targetX, targetY)
+  // Fit tall panels inside the tile with white side margins and room to zoom.
+  if (target) target.h = Math.min(target.h, 2 * tileWidth)
+  const tiles = layout(cards, target, demo ? 90 : drift * length / fps)
+  const zoom = target ? Math.min(740 / tileWidth, 810 / target.h) : 1
 
   function draw(frame, current) {
     const seconds = frame / fps
