@@ -55,8 +55,10 @@ async function logo(page) {
 
 async function galleryLink(page) {
   return page.evaluate(() => {
+    const gallery = /\/(components|blocks|examples|gallery)\/?$/
+    if (gallery.test(location.pathname)) return location.href
     const links = Array.from(document.links).filter(a => a.origin === location.origin)
-    return links.find(a => /\/(components|blocks|examples|gallery)\/?$/.test(a.pathname) && !a.hash)?.href
+    return links.find(a => gallery.test(a.pathname) && !a.hash)?.href
   })
 }
 
