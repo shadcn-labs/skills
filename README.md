@@ -51,6 +51,16 @@ npx skills add https://github.com/shadcn-labs/skills --skill component-wall
 
 [![component-wall](https://shieldcn.dev/skills/installs/shadcn-labs/skills/component-wall.svg?variant=branded&size=xs&label=component-wall)](https://skills.sh/shadcn-labs/skills/component-wall)
 
+### logo-rush
+
+Turn a website or brand mark into a seven-second logo montage. The mark stays centered through rapid UI cuts, phone profiles, textures and a type glitch, then slides into the wordmark.
+
+```bash
+npx skills add https://github.com/shadcn-labs/skills --skill logo-rush
+```
+
+[![logo-rush](https://shieldcn.dev/skills/installs/shadcn-labs/skills/logo-rush.svg?variant=branded&size=xs&label=logo-rush)](https://skills.sh/shadcn-labs/skills/logo-rush)
+
 ### post-jump
 
 Give it a website URL or a brand codebase. It finds the logo, builds a mock post, and animates the sticker jumping through the repost arrows and grabbing the heart. No tweet or source video needed.

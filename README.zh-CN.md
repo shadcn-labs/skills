@@ -51,6 +51,16 @@ npx skills add https://github.com/shadcn-labs/skills --skill component-wall
 
 [![component-wall](https://shieldcn.dev/skills/installs/shadcn-labs/skills/component-wall.svg?variant=branded&size=xs&label=component-wall)](https://skills.sh/shadcn-labs/skills/component-wall)
 
+### logo-rush
+
+把网站或品牌标志制作成七秒快切短片。界面、手机主页、纹理与故障文字在标志背后快速切换，标志始终居中，最后滑向一侧，与品牌名组合定格。
+
+```bash
+npx skills add https://github.com/shadcn-labs/skills --skill logo-rush
+```
+
+[![logo-rush](https://shieldcn.dev/skills/installs/shadcn-labs/skills/logo-rush.svg?variant=branded&size=xs&label=logo-rush)](https://skills.sh/shadcn-labs/skills/logo-rush)
+
 ### post-jump
 
 只需提供网站链接或品牌代码库。技能会提取标志、生成模拟帖子，让贴纸跳进转发箭头、旋转并抓住爱心。无需提供推文或视频。

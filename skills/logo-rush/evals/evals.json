@@ -1,0 +1,26 @@
+{
+  "skill_name": "logo-rush",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Make a logo rush for https://shadcn-labs.com/.",
+      "expected_output": "An editable Remotion project, review sheet and 211-frame 1920x1080 MP4 from the URL alone.",
+      "files": [],
+      "expectations": ["Uses the pixelated S and homepage project names", "The mark stays at the same point across all three phone cuts", "The final Shadcn Labs lockup is centered and stays still from frame 194", "The AAC stream matches pulse.m4a"]
+    },
+    {
+      "id": 2,
+      "prompt": "Use the app icon and product name from this checkout to make a silent, browser-free logo match-cut montage.",
+      "expected_output": "A Canvas export built from a local brief and mark with no audio stream.",
+      "files": [],
+      "expectations": ["Uses the local brand mark, not a reference logo", "No browser or Remotion dependency is required", "Full-screen type glitch starts on frame 146 and returns to the feature list on 161", "ffprobe reports only a video track"]
+    },
+    {
+      "id": 3,
+      "prompt": "Create a seven-second ident for https://www.heroicons-animated.com/ with orbiting shapes, phone screens and a centered wordmark reveal. I want to scrub it in Studio.",
+      "expected_output": "A branded montage and local Studio preview, without requiring an uploaded reference.",
+      "files": [],
+      "expectations": ["The shield is legible on white and violet", "Phone content is identified as mocked up", "The full name fits the ending", "Seeking backwards in Studio restores the same scene"]
+    }
+  ]
+}
