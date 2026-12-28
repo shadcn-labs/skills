@@ -41,6 +41,16 @@ npx skills add https://github.com/shadcn-labs/skills --skill launch-shadcn-regis
 
 [![launch-shadcn-registry](https://shieldcn.dev/skills/installs/shadcn-labs/skills/launch-shadcn-registry.svg?variant=branded&size=xs&label=launch-shadcn-registry)](https://skills.sh/shadcn-labs/skills/launch-shadcn-registry)
 
+### component-wall
+
+Give the skill a UI library URL to scroll its components behind a centered logo, zoom into a live chart interaction, or render both videos. It also accepts screenshots and recordings.
+
+```bash
+npx skills add https://github.com/shadcn-labs/skills --skill component-wall
+```
+
+[![component-wall](https://shieldcn.dev/skills/installs/shadcn-labs/skills/component-wall.svg?variant=branded&size=xs&label=component-wall)](https://skills.sh/shadcn-labs/skills/component-wall)
+
 ### post-jump
 
 Give it a website URL or a brand codebase. It finds the logo, builds a mock post, and animates the sticker jumping through the repost arrows and grabbing the heart. No tweet or source video needed.

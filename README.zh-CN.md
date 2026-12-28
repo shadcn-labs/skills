@@ -41,6 +41,16 @@ npx skills add https://github.com/shadcn-labs/skills --skill launch-shadcn-regis
 
 [![launch-shadcn-registry](https://shieldcn.dev/skills/installs/shadcn-labs/skills/launch-shadcn-registry.svg?variant=branded&size=xs&label=launch-shadcn-registry)](https://skills.sh/shadcn-labs/skills/launch-shadcn-registry)
 
+### component-wall
+
+提供 UI 组件库网址，即可让组件墙在居中的标志后方垂直滚动，或推近镜头演示图表交互，也可以一次生成两种视频。还支持截图和录屏。
+
+```bash
+npx skills add https://github.com/shadcn-labs/skills --skill component-wall
+```
+
+[![component-wall](https://shieldcn.dev/skills/installs/shadcn-labs/skills/component-wall.svg?variant=branded&size=xs&label=component-wall)](https://skills.sh/shadcn-labs/skills/component-wall)
+
 ### post-jump
 
 只需提供网站链接或品牌代码库。技能会提取标志、生成模拟帖子，让贴纸跳进转发箭头、旋转并抓住爱心。无需提供推文或视频。
