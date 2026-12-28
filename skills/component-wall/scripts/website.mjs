@@ -1,4 +1,4 @@
-import {execFileSync} from 'node:child_process'
+import {execFileSync, execSync} from 'node:child_process'
 import {existsSync} from 'node:fs'
 import {copyFile, mkdir, mkdtemp, readdir} from 'node:fs/promises'
 import {join, resolve} from 'node:path'
@@ -20,7 +20,8 @@ for (const file of await readdir(import.meta.dirname)) {
   }
 }
 const options = {cwd: project, stdio: 'inherit'}
-execFileSync('npm', ['ci', '--include=dev', '--ignore-scripts', '--no-audit', '--no-fund'], {
+// Windows installs npm as a .cmd shim. Only this fixed command needs a shell.
+execSync('npm ci --include=dev --ignore-scripts --no-audit --no-fund', {
   ...options, cwd: renderer,
 })
 function run(...args) {
