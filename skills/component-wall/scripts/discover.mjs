@@ -28,7 +28,6 @@ async function logo(page) {
     const header = home.find(hasArtwork) || home[0] || links.find(hasArtwork)
     const graphics = Array.from(header?.querySelectorAll(selector) || []).filter(visible)
     const artwork = graphics[0]
-    const layer = document.createElement('div')
     const icon = document.querySelector('link[rel="apple-touch-icon"], link[rel~="icon"]')
     let node
     if (full) {
@@ -51,12 +50,17 @@ async function logo(page) {
       if ((!label || /^home$/i.test(label)) && !wide && graphics.length < 2) {
         throw Error('No full header logo found. Use --logo mark or provide the full logo manually.')
       }
-      // Preserve the site's typography, artwork and gap as a single unit.
-      node = header.cloneNode(true)
+      // Keep the original ancestors so header-specific CSS still applies.
+      node = header
+      for (let parent = node.parentElement; parent; parent = parent.parentElement) {
+        Object.assign(parent.style, {
+          overflow: 'visible', transform: 'none', filter: 'none', contain: 'none',
+        })
+      }
       Object.assign(node.style, {
         padding: '0', margin: '0', width: 'max-content', height: 'auto',
-        fontFamily: getComputedStyle(header).fontFamily,
-        fontSize: getComputedStyle(header).fontSize,
+        position: 'fixed', inset: '0 auto auto 0', transformOrigin: 'top left',
+        transform: 'none', transition: 'none',
       })
     } else if (artwork) {
       node = artwork.cloneNode(true)
@@ -70,14 +74,16 @@ async function logo(page) {
     } else {
       throw Error('No header mark or site icon found')
     }
-    layer.style.cssText = 'position:fixed;inset:0;z-index:2147483647;color:#111;display:flex;align-items:center;justify-content:center'
-    layer.append(node)
-    document.body.append(layer)
+    if (!full) {
+      const layer = document.createElement('div')
+      layer.style.cssText = 'position:fixed;inset:0;z-index:2147483647;color:#111;display:flex;align-items:center;justify-content:center'
+      layer.append(node)
+      document.body.append(layer)
+    }
     document.documentElement.style.background = 'transparent'
     document.body.style.background = 'transparent'
-    for (const child of document.body.children) {
-      if (child !== layer) child.style.visibility = 'hidden'
-    }
+    document.body.style.visibility = 'hidden'
+    node.style.visibility = 'visible'
     for (const el of [node, ...node.querySelectorAll(selector)]) {
       if (!el.checkVisibility({visibilityProperty: true, opacityProperty: true})) continue
       if (el instanceof HTMLImageElement) {
@@ -96,7 +102,6 @@ async function logo(page) {
       const box = node.getBoundingClientRect()
       if (!box.width || !box.height) throw Error('The full header logo is hidden')
       node.style.transform = 'scale(' + Math.min(960 / box.width, 240 / box.height) + ')'
-      node.style.transformOrigin = 'center'
     }
     const {x, y, width, height} = node.getBoundingClientRect()
     return {x, y, width, height}
