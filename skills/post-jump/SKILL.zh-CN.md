@@ -2,7 +2,7 @@
 name: post-jump
 description: >-
   只需网站链接或品牌代码库即可制作 post-jump 视频。用户要求制作 post-jump，或想让标志或吉祥物从社交帖子里跳出来、跟着转发箭头旋转并抓住爱心时使用。默认自动查找品牌素材、生成模拟帖子。无需提供推文、上传素材或视频。
-compatibility: Node.js 22+, npm, FFmpeg with libx264 and AAC, ffprobe. Dependencies install in a local project copy.
+compatibility: Node.js 22+ 和 npm。默认使用 Remotion，自带 FFmpeg，首次渲染会下载 Chrome Headless Shell。可选的 Canvas 模式需要系统安装支持 libx264 和 AAC 的 FFmpeg 以及 ffprobe。
 ---
 
 > English: [SKILL.md](SKILL.md)
@@ -19,8 +19,12 @@ compatibility: Node.js 22+, npm, FFmpeg with libx264 and AAC, ffprobe. Dependenc
 mkdir post-jump
 cp -R "$SKILL_DIR/scripts" post-jump/renderer
 cd post-jump
-npm ci --prefix renderer --ignore-scripts --no-audit --no-fund
+npm ci --prefix renderer --include=dev --ignore-scripts --no-audit --no-fund
 ```
+
+**默认使用 Remotion。** 使用项目内锁定的依赖，无需全局安装、Rust 或系统 FFmpeg。首次渲染需联网下载浏览器，请根据用途查看 [Remotion 许可](https://www.remotion.dev/license)。
+
+**备选：Canvas + FFmpeg。** 如需快速渲染或不使用浏览器，安装时将 `--include=dev` 换成 `--omit=dev`，并在网址或简报命令后加 `--renderer canvas`。先确认 PATH 中有 `ffmpeg` 和 `ffprobe`。两种模式共用 `renderer/film.mjs`、时序、音效和输出文件名。不要擅自切换用户选定的渲染器。
 
 ## 2. 获取品牌素材
 
@@ -60,6 +64,8 @@ node renderer/render.mjs https://www.heroicons-animated.com/
 ```bash
 node renderer/render.mjs brief.json
 ```
+
+如需交互预览，运行 `node renderer/render.mjs brief.json --studio`，打开终端显示的本地网址，在 `PostJump` 合成中拖动时间轴并试听音轨。修改简报或素材后请重启 Studio。最终交付时使用上面的命令，以保留原始 AAC 音轨并生成预览图。快速模式命令为 `node renderer/render.mjs brief.json --renderer canvas`。
 
 渲染器会替换简报旁的 `post-jump.mp4` 和 `review.jpg`，并检查 528 帧、60 fps、1080 × 1080、8.8 秒及非静音时的音频时长。查看预览图和 MP4。以手机画面大小检查品牌名、标志、文案和对比度，确认第 222 帧附近箭头与文字的间距、第 383–410 帧抓握动作、第 486 帧爱心归位和第 527 帧到第 0 帧的衔接。有声音时试听是否同步、有无削波。必要时调整本地项目并重新渲染。
 

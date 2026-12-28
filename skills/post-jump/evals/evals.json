@@ -11,7 +11,7 @@
     {
       "id": 2,
       "prompt": "Make a post-jump for https://www.heroicons-animated.com/",
-      "expected_output": "A complete branded loop and editable project from the website alone.",
+      "expected_output": "A complete branded loop rendered by default in Remotion and an editable Studio composition from the website alone.",
       "files": [],
       "expectations": ["Obtains the mark and brand color from the website", "Creates a labeled concept without asking for a tweet, logo upload, or video", "Preserves the existing mascot face", "Shows the site identity at the loop seam", "Delivers the rendered MP4, not a brief alone", "The exported AAC stream matches the bundled foley.m4a byte for byte"]
     },
@@ -21,6 +21,13 @@
       "expected_output": "A silent MP4 using the project's brand assets and the actual post header.",
       "files": [],
       "expectations": ["Finds the mark and palette in the app", "Uses the screenshot header without inventing metrics", "Generates the media panel without requesting footage", "Verifies there is no audio stream"]
+    },
+    {
+      "id": 4,
+      "prompt": "Make a post-jump for https://shadcn-labs.com/ using the fast Canvas option without installing a browser.",
+      "expected_output": "A browser-free Canvas + FFmpeg export with the same animation, sound and review sheet as the Remotion version.",
+      "files": [],
+      "expectations": ["Installs only production dependencies", "Uses --renderer canvas without loading Remotion", "Matches the 528-frame timeline and original AAC track", "Includes the labeled mock post and review sheet"]
     }
   ]
 }

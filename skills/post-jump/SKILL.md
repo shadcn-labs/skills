@@ -2,7 +2,7 @@
 name: post-jump
 description: >-
   Render a post-jump video from just a website URL or a brand codebase. Use when the user asks for a post-jump or wants a logo or mascot to jump out of a social post, spin through the repost arrows and grab the like heart. Find the brand artwork and mock up the post by default. No tweet, uploaded assets or video required.
-compatibility: Node.js 22+, npm, FFmpeg with libx264 and AAC, ffprobe. Dependencies install in a local project copy.
+compatibility: Node.js 22+, npm. Default Remotion includes FFmpeg and downloads Chrome Headless Shell on first render. The optional Canvas renderer requires system FFmpeg with libx264 and AAC plus ffprobe.
 ---
 
 > 中文版: [SKILL.zh-CN.md](SKILL.zh-CN.md)
@@ -19,8 +19,12 @@ In the user's workspace, choose a fresh output directory. Set `SKILL_DIR` to the
 mkdir post-jump
 cp -R "$SKILL_DIR/scripts" post-jump/renderer
 cd post-jump
-npm ci --prefix renderer --ignore-scripts --no-audit --no-fund
+npm ci --prefix renderer --include=dev --ignore-scripts --no-audit --no-fund
 ```
+
+**Default: Remotion.** Use the pinned local dependencies, not a global install. Allow the first browser download and check [Remotion's license](https://www.remotion.dev/license) for your use case. No Rust or system FFmpeg is required.
+
+**Alternative: Canvas + FFmpeg.** For a fast or browser-free render, replace `--include=dev` with `--omit=dev` during installation and append `--renderer canvas` to the URL or brief command. Check for `ffmpeg` and `ffprobe` on PATH first. Both modes share `renderer/film.mjs`, timing, audio and output names. Do not silently change the user's selected renderer.
 
 ## 2. Source the brand
 
@@ -60,6 +64,8 @@ For a local brief or after changing any generated values, run this instead of do
 ```bash
 node renderer/render.mjs brief.json
 ```
+
+For an interactive preview, run `node renderer/render.mjs brief.json --studio` and open the printed local URL. Scrub the `PostJump` composition, including its audio. Restart Studio after editing the brief or assets. Use the command above for final delivery so the original AAC is copied and the review sheet is generated. For the fast alternative use `node renderer/render.mjs brief.json --renderer canvas`.
 
 The renderer replaces `post-jump.mp4` and `review.jpg` beside the brief. It checks for 528 frames at 60 fps, 1080 × 1080, 8.8 seconds and matching audio duration unless silent. Inspect the sheet and the MP4. Check the name, logo, caption and contrast at phone size, arrow clearance around frame 222, grip at 383–410, heart return at 486 and the wrap from 527 to 0. Listen for sync and clipping when sound is enabled. Correct the local project and rerender if necessary.
 

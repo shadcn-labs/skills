@@ -1,10 +1,6 @@
-import {createCanvas, loadImage, Path2D, GlobalFonts} from '@napi-rs/canvas'
-import {brand, post, video, asset, website} from './project.mjs'
+// Both hosts supply decoded assets and their own Canvas 2D implementation.
+export function createFilm({brand,post,website}, {createCanvas,Path2D,logo,avatar=logo,capture}) {
 const domain=website ? new URL(website).hostname.replace(/^www\./,'') : ''
-const logo = await loadImage(asset(brand.logo))
-const avatar = post.avatar ? await loadImage(asset(post.avatar)) : logo
-const capture = post.header ? await loadImage(asset(post.header)) : null
-if (brand.font && !GlobalFonts.registerFromPath(asset(brand.font),'PostFont')) throw Error('Cannot load brand.font')
 const font = `${brand.font ? 'PostFont, ' : ''}"Helvetica Neue", Arial, "DejaVu Sans", sans-serif`
 const full = new Path2D('M12 21C8 18 2 14 2 8.5C2 3 8 1 12 5.6C16 1 22 3 22 8.5C22 14 16 18 12 21Z')
 const empty = new Path2D('M12 20C8 17 3 13 3 8.5C3 4 8 2 12 6.5C16 2 21 4 21 8.5C21 13 16 17 12 20Z')
@@ -403,10 +399,7 @@ function frame(t,plate) {
 }
 
 // Half-frame shutter for fast motion. Never blend across source plate cuts.
-export async function renderFrame(n,work) {
-  // The cut falls inside the clip: its 32nd frame leads into the first output frame.
-  const index=(n+32)%528
-  const plate=video && index<53 ? await loadImage(`${work}/${index}.png`) : null
+return function drawFrame(n,plate) {
   const samples=n<10 || n>=496 ? 1 : n>=195 && n<=285 ? 10 : n>=300 && n<360 ? 2 : 3
   for(let j=0;j<samples;j++) {
     frame(n+((j+.5)/samples-.5)*.52,plate)
@@ -414,5 +407,12 @@ export async function renderFrame(n,work) {
       mix.globalAlpha=1/(j+1); mix.drawImage(canvas,0,0)
     }
   }
-  return (samples===1?canvas:exposure).data()
+  return samples===1?canvas:exposure
+}
+}
+
+// The cut falls inside the clip: its 32nd frame leads into the first output frame.
+export function plateIndex(frame,length) {
+  const index=(frame+32)%528
+  return length && index<53 ? Math.min(index,length-1) : null
 }

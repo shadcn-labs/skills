@@ -1,9 +1,17 @@
 import {readFileSync, statSync} from 'node:fs'
 import {dirname, resolve} from 'node:path'
 import {fromWebsite} from './website.mjs'
+import {parseArgs} from 'node:util'
 
-const input=process.argv[2]
-if(!input) throw Error('Usage: node render.mjs https://brand.example or node render.mjs brief.json')
+const {values,positionals}=parseArgs({
+  options:{renderer:{type:'string',default:'remotion'},studio:{type:'boolean',default:false}},
+  allowPositionals:true
+})
+export const {renderer,studio}=values
+if(positionals.length!==1 || !['remotion','canvas'].includes(renderer) || (studio && renderer==='canvas')) {
+  throw Error('Usage: node render.mjs <website URL or brief.json> [--renderer remotion|canvas] [--studio (Remotion only)]')
+}
+const [input]=positionals
 const brief=resolve(/^https?:\/\//i.test(input) ? await fromWebsite(input) : input)
 export const root=dirname(brief)
 export const {brand,website,post={},video,audio='effects'}=JSON.parse(readFileSync(brief,'utf8'))
