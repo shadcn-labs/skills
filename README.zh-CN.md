@@ -41,6 +41,16 @@ npx skills add https://github.com/shadcn-labs/skills --skill launch-shadcn-regis
 
 [![launch-shadcn-registry](https://shieldcn.dev/skills/installs/shadcn-labs/skills/launch-shadcn-registry.svg?variant=branded&size=xs&label=launch-shadcn-registry)](https://skills.sh/shadcn-labs/skills/launch-shadcn-registry)
 
+### post-jump
+
+只需提供网站链接或品牌代码库。技能会提取标志、生成模拟帖子，让贴纸跳进转发箭头、旋转并抓住爱心。无需提供推文或视频。
+
+```bash
+npx skills add https://github.com/shadcn-labs/skills --skill post-jump
+```
+
+[![post-jump](https://shieldcn.dev/skills/installs/shadcn-labs/skills/post-jump.svg?variant=branded&size=xs&label=post-jump)](https://skills.sh/shadcn-labs/skills/post-jump)
+
 ### mastra-file-agents
 
 将 Mastra agents 从 `Mastra({ agents })` 映射结构迁移为 `src/mastra/agents/` 下「每个 agent 一个目录」的组织方式。

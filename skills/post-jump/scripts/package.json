@@ -1,0 +1,10 @@
+{
+  "private": true,
+  "scripts": {
+    "render": "node render.mjs"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "1.2.1",
+    "parse5": "8.0.1"
+  }
+}

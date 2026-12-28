@@ -41,6 +41,16 @@ npx skills add https://github.com/shadcn-labs/skills --skill launch-shadcn-regis
 
 [![launch-shadcn-registry](https://shieldcn.dev/skills/installs/shadcn-labs/skills/launch-shadcn-registry.svg?variant=branded&size=xs&label=launch-shadcn-registry)](https://skills.sh/shadcn-labs/skills/launch-shadcn-registry)
 
+### post-jump
+
+Give it a website URL or a brand codebase. It finds the logo, builds a mock post, and animates the sticker jumping through the repost arrows and grabbing the heart. No tweet or source video needed.
+
+```bash
+npx skills add https://github.com/shadcn-labs/skills --skill post-jump
+```
+
+[![post-jump](https://shieldcn.dev/skills/installs/shadcn-labs/skills/post-jump.svg?variant=branded&size=xs&label=post-jump)](https://skills.sh/shadcn-labs/skills/post-jump)
+
 ### mastra-file-agents
 
 Migrate Mastra agents from a `Mastra({ agents })` map to one directory per agent under `src/mastra/agents/`.

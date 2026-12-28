@@ -13,6 +13,11 @@
       "skills": ["icon-set-generator", "icon-set-audit", "icon-set-extend"]
     },
     {
+      "title": "Video",
+      "description": "Animate brand artwork in social posts.",
+      "skills": ["post-jump"]
+    },
+    {
       "title": "Styling",
       "description": "Migrate between styling systems.",
       "skills": ["tailwind-to-stylex"]

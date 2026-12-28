@@ -1,0 +1,26 @@
+{
+  "skill_name": "post-jump",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Make a post-jump loop for my fictional brand Orbit. Our mark is a black disk with a smaller orange dot at its center, and the brand color is #FF852B. We haven't posted yet. Use the caption 'Orbit just learned to jump.' and give it some sound effects.",
+      "expected_output": "Editable local project, concept post, original post-jump effects, review sheet and playable square loop.",
+      "files": [],
+      "expectations": ["Uses the specified two-color mark and caption", "Labels the sample handle and badge as a mock post", "Shows Boost, timestamp, views, replies, reposts, likes, bookmarks, Relevant and View activity", "The logo remains legible during the spin and heart grab", "The export is 528 frames with stereo audio"]
+    },
+    {
+      "id": 2,
+      "prompt": "Make a post-jump for https://www.heroicons-animated.com/",
+      "expected_output": "A complete branded loop and editable project from the website alone.",
+      "files": [],
+      "expectations": ["Obtains the mark and brand color from the website", "Creates a labeled concept without asking for a tweet, logo upload, or video", "Preserves the existing mascot face", "Shows the site identity at the loop seam", "Delivers the rendered MP4, not a brief alone", "The exported AAC stream matches the bundled foley.m4a byte for byte"]
+    },
+    {
+      "id": 3,
+      "prompt": "Make a silent post-jump from this app's codebase. Use the supplied tweet screenshot and preserve its emoji caption.",
+      "expected_output": "A silent MP4 using the project's brand assets and the actual post header.",
+      "files": [],
+      "expectations": ["Finds the mark and palette in the app", "Uses the screenshot header without inventing metrics", "Generates the media panel without requesting footage", "Verifies there is no audio stream"]
+    }
+  ]
+}
