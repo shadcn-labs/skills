@@ -56,11 +56,9 @@ async function logo(page) {
 async function galleryLinks(page) {
   return page.evaluate(() => {
     const gallery = /\/(components|blocks|examples|gallery)\/?$/
-    const links = Array.from(document.links)
+    return Array.from(document.links)
       .filter(a => a.origin === location.origin && gallery.test(a.pathname) && !a.hash)
       .map(a => a.href)
-    if (gallery.test(location.pathname)) links.unshift(location.href)
-    return links
   })
 }
 
@@ -113,12 +111,12 @@ async function hasContent(png) {
 }
 
 async function openGallery(page) {
-  const candidates = new Set(await galleryLinks(page))
   const start = page.url()
+  const links = await galleryLinks(page)
+  // Prefer full galleries over homepage teasers. A deeper URL selects its
+  // own collection, even when the path ends in a category like /charts.
+  const candidates = new Set(new URL(start).pathname === '/' ? [...links, start] : [start, ...links])
   await logo(page)
-  // Try the requested collection first. An overview can link to a separate
-  // examples page, so follow other gallery links only when no cards appear.
-  candidates.add(start)
   let attempts = 0
   for (const href of candidates) {
     if (++attempts > 5) break
