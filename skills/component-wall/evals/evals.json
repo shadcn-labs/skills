@@ -27,7 +27,7 @@
       "prompt": "Make both component wall videos for https://detentui.com/ using only the skill and this URL.",
       "expected_output": "A wall and a focus MP4 from a fresh URL-only project.",
       "files": [],
-      "expectations": ["Uses the bundled website command without custom code, selectors or supplied files", "Shows the Detent mark over distinct UI previews", "Wall is cursor-free with only vertical motion", "Focus shows live chart values changing in a steady crop"]
+      "expectations": ["Uses the bundled website command without custom code, selectors or supplied files", "Defaults to the light canvas and light previews when no theme is requested", "Shows the Detent mark over distinct UI previews", "Wall is cursor-free with only vertical motion", "Focus shows live chart values changing in a steady crop"]
     },
     {
       "id": 5,
@@ -56,6 +56,13 @@
       "expected_output": "Dark wall and focus videos with a high-contrast Detent logo.",
       "files": [],
       "expectations": ["Uses --theme dark for both exports", "Canvas and radial fade use #0a0a0a with #181818 frames", "Dark previews fill four equal columns", "The live demo has dark margins and returns to the full logo"]
+    },
+    {
+      "id": 9,
+      "prompt": "Make both dark mode videos for https://www.paneloui.com/ using just the URL. Keep the icon in the center of the wall.",
+      "expected_output": "A four-column dark wall and a focus video showing a live chart interaction.",
+      "files": [],
+      "expectations": ["Uses the bundled website command with both and --theme dark", "Embedded dashboard previews render in dark mode after loading", "The white Panelo mark stays centered over the scrolling wall", "The chart stays dark throughout the zoom and hover interaction", "A visible tooltip updates before the camera returns to the mark"]
     }
   ]
 }
