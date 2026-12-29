@@ -51,6 +51,16 @@ npx skills add https://github.com/shadcn-labs/skills --skill component-wall
 
 [![component-wall](https://shieldcn.dev/skills/installs/shadcn-labs/skills/component-wall.svg?variant=branded&size=xs&label=component-wall)](https://skills.sh/shadcn-labs/skills/component-wall)
 
+### launch-film
+
+用网站链接或品牌代码库制作 30 秒的发布短片。动态文字、产品卡片、协作光标和标志揭晓全部由代码以 60 fps 绘制，并配有跟随每次剪辑的原创音轨。
+
+```bash
+npx skills add https://github.com/shadcn-labs/skills --skill launch-film
+```
+
+[![launch-film](https://shieldcn.dev/skills/installs/shadcn-labs/skills/launch-film.svg?variant=branded&size=xs&label=launch-film)](https://skills.sh/shadcn-labs/skills/launch-film)
+
 ### logo-rush
 
 把网站或品牌标志制作成七秒快切短片。界面、手机主页、纹理与故障文字在标志背后快速切换，标志始终居中，最后滑向一侧，与品牌名组合定格。

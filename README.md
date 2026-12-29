@@ -51,6 +51,16 @@ npx skills add https://github.com/shadcn-labs/skills --skill component-wall
 
 [![component-wall](https://shieldcn.dev/skills/installs/shadcn-labs/skills/component-wall.svg?variant=branded&size=xs&label=component-wall)](https://skills.sh/shadcn-labs/skills/component-wall)
 
+### launch-film
+
+Make a 30-second launch film from a website or brand codebase. Kinetic type, product cards, live cursors and a logo reveal are drawn in code at 60 fps, with an original soundtrack that follows every cut.
+
+```bash
+npx skills add https://github.com/shadcn-labs/skills --skill launch-film
+```
+
+[![launch-film](https://shieldcn.dev/skills/installs/shadcn-labs/skills/launch-film.svg?variant=branded&size=xs&label=launch-film)](https://skills.sh/shadcn-labs/skills/launch-film)
+
 ### logo-rush
 
 Turn a website or brand mark into a seven-second logo montage. The mark stays centered through rapid UI cuts, phone profiles, textures and a type glitch, then slides into the wordmark.

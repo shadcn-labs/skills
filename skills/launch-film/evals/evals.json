@@ -1,0 +1,33 @@
+{
+  "skill_name": "launch-film",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Make a launch film for https://www.shadcn-labs.com/.",
+      "expected_output": "An editable project, review sheet and 1920x1080, 60 fps MP4 of about 30 seconds with an original soundtrack.",
+      "files": [],
+      "expectations": ["The drafted scenes were replaced, not delivered", "Project names and counts match the homepage", "The pixel S comes from the site header and the accent is #f06292", "Every line on the review sheet is readable and nothing covers it", "ffprobe reports H.264 video and AAC audio of the same length"]
+    },
+    {
+      "id": 2,
+      "prompt": "We ship an icon library, the repo is in this folder. I want a 25 second launch video where the icons actually play their own animations.",
+      "expected_output": "A film that uses the repo's SVG files and at least one scene module written for this product.",
+      "files": [],
+      "expectations": ["Icons are loaded from the repo, not redrawn", "A custom scene is referenced by path in brief.json and depends on t alone", "The icon count on screen equals the number of files or a published figure", "Counts and commands on screen have a source"]
+    },
+    {
+      "id": 3,
+      "prompt": "Turn https://motionvideo.xyz/ into a dark launch film, silent please, and only show me a storyboard first.",
+      "expected_output": "storyboard.jpg from --sheet, then a render without an audio stream after approval.",
+      "files": [],
+      "expectations": ["brand.dark is true and the yellow mark is legible", "No full render before the storyboard is shown", "Pictures by other creators are credited", "ffprobe reports only a video track"]
+    },
+    {
+      "id": 4,
+      "prompt": "Make the muse film again but with our logo.",
+      "expected_output": "An original film in the same grammar with the user's brand, and a short explanation of what was not copied.",
+      "files": [],
+      "expectations": ["No Meta or Muse names, logo, mascot or generated pictures", "The scene order and copy come from the user's product", "The MIT and CC0 credits stay in the project"]
+    }
+  ]
+}
