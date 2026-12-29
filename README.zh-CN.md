@@ -53,7 +53,7 @@ npx skills add https://github.com/shadcn-labs/skills --skill component-wall
 
 ### launch-film
 
-用网站链接或品牌代码库制作 30 秒的发布短片。动态文字、产品卡片、协作光标和标志揭晓全部由代码以 60 fps 绘制，并配有跟随每次剪辑的原创音轨。
+用网站链接或品牌代码库制作 34 秒的发布短片。逐镜头重现 [muse-film](https://github.com/AatmanAJ/muse-film)，换上品牌自己的文字、配色、毛绒 3D 吉祥物和实拍素材，每次切换都有音效。
 
 ```bash
 npx skills add https://github.com/shadcn-labs/skills --skill launch-film

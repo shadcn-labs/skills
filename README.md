@@ -53,7 +53,7 @@ npx skills add https://github.com/shadcn-labs/skills --skill component-wall
 
 ### launch-film
 
-Make a 30-second launch film from a website or brand codebase. Kinetic type, product cards, live cursors and a logo reveal are drawn in code at 60 fps, with an original soundtrack that follows every cut.
+Make a 34-second launch film from a website or brand codebase. It follows [muse-film](https://github.com/AatmanAJ/muse-film) shot for shot, with the brand's own words, colours, plush 3D mascot and footage, and a sound on every cut.
 
 ```bash
 npx skills add https://github.com/shadcn-labs/skills --skill launch-film

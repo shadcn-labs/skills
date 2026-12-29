@@ -1,0 +1,59 @@
+name: launch-film
+
+on:
+  pull_request:
+    paths: ["skills/launch-film/**", ".github/workflows/launch-film.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: launch-film-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  engine:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: skills/launch-film/scripts
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run typecheck
+
+      # The machines have no graphics card. On Windows this is Media Foundation's software encoder.
+      - name: The system's own media library, with no ffmpeg in sight
+        if: runner.os != 'Linux'
+        env:
+          LAUNCH_FILM_MEDIA: native
+        run: |
+          while found=$(type -P ffmpeg); do export PATH=$(echo ":$PATH:" | sed "s|:$(dirname "$found"):|:|g; s|^:||; s|:$||"); done
+          ! type -P ffmpeg
+          node --test --test-reporter=spec src/media/media.test.ts
+
+      - name: Get ffmpeg
+        run: |
+          case "$RUNNER_OS" in
+            Linux) sudo apt-get update -q && sudo apt-get install -qy --no-install-recommends ffmpeg ;;
+            macOS) type -P ffmpeg || brew install --quiet ffmpeg ;;
+            Windows) type -P ffmpeg || choco install ffmpeg --yes --no-progress ;;
+          esac
+
+      - name: ffmpeg
+        env:
+          LAUNCH_FILM_MEDIA: ffmpeg
+        run: node --test --test-reporter=spec src/media/media.test.ts
+
+      - name: Everything, with whatever this machine would pick
+        run: npm test

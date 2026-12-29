@@ -1,0 +1,64 @@
+import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+import { createCanvas } from "@napi-rs/canvas";
+import { Stage } from "../engine/stage.ts";
+import { installPlatform } from "../engine/platform.ts";
+import { Path2D as SkiaPath } from "@napi-rs/canvas";
+import { art, loadArt } from "./art.ts";
+import { setBrief, type Brief } from "./brand.ts";
+import { remap } from "./fit.ts";
+import { tone } from "./tone.ts";
+import { wordFaults } from "./words.ts";
+
+const folder = mkdtempSync(join(tmpdir(), "brand-"));
+test.after(() => rmSync(folder, { recursive: true }));
+
+const briefWith = (accent: string, files: Readonly<Record<string, string>>): Brief => {
+  mkdirSync(folder, { recursive: true });
+  for (const [name, svg] of Object.entries(files)) writeFileSync(join(folder, `${name}.svg`), svg);
+  const paths = Object.fromEntries(Object.keys(files).map((name) => [name, `${name}.svg`]));
+  return { brand: { name: "Orbit", accent, mark: { art: "mark.svg" } }, art: paths } as unknown as Brief;
+};
+
+test("an SVG is painted as its attributes, classes and styles say", async () => {
+  installPlatform({
+    canvas: (width, height) => createCanvas(width, height) as unknown as HTMLCanvasElement,
+    path: (data) => new SkiaPath(data) as unknown as Path2D,
+    picture: () => Promise.reject(new Error("no pictures here")),
+  });
+  const square = (more: string, before = ""): string => `<svg viewBox="0 0 10 10">${before}<rect width="10" height="10" ${more}/></svg>`;
+  setBrief(briefWith("#3b7ff4", {
+    mark: square('fill="#ff0000"'),
+    styled: square('fill="#ff0000" style="fill:#00ff00"'),
+    classed: square('class="a"', "<style>.a,.b{fill:#0000ff}</style>"),
+    unboxed: '<svg width="20" height="20"><defs><mask id="m"><rect width="20" height="20" fill="#fff"/></mask></defs><rect width="20" height="20" fill="#ff00ff" mask="url(#m)"/></svg>',
+  }), folder);
+  await loadArt();
+  const canvas = createCanvas(40, 40);
+  const stage = new Stage(canvas.getContext("2d") as unknown as CanvasRenderingContext2D);
+  for (const [name, color] of Object.entries({ mark: [255, 0, 0], styled: [0, 255, 0], classed: [0, 0, 255], unboxed: [255, 0, 255] })) {
+    stage.at(20, 20, 1, () => art(name).draw(stage, 40));
+    for (const [x, y] of [[4, 4], [35, 35]]) assert.deepEqual([...canvas.getContext("2d").getImageData(x, y, 1, 1).data].slice(0, 3), color, `${name} at ${x}, ${y}`);
+  }
+});
+
+test("a place between two others is stretched, one beyond them is moved", () => {
+  const places = [[100, 80], [200, 280]] as const;
+  assert.deepEqual([50, 100, 150, 200, 210].map((x) => remap(x, places)), [30, 80, 180, 280, 290]);
+});
+
+test("a brief is told all that it lacks, by name", () => {
+  const faults = wordFaults({ doMore: ["Do", "more"], browse: " ", schedule: { title: "When?", choices: ["a", "b", "c", 4] }, orbit: { discs: ["bell", "nut", "bell"] } }, new Set(["bell"]));
+  for (const fault of ["words.doMore needs exactly 5 pieces", "words.browse needs words", "words.schedule.choices[3] needs words", 'words.orbit.discs[1] names the art "nut", which "art" does not hold', "words.trip is missing"]) {
+    assert.ok(faults.includes(fault), `${fault}\n${faults.join("\n")}`);
+  }
+});
+
+test("the film's own blue becomes the accent, and grey stays grey", () => {
+  // `tone` remembers colours, so this file stays with one brand.
+  assert.equal(tone("#3b7ff4"), "#3b7ff4");
+  assert.equal(tone("#808080"), "#808080");
+});
