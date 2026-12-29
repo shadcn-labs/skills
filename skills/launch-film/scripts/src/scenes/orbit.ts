@@ -1,16 +1,15 @@
-/** The helper in the middle, with everything it works with turning round it like a wheel, until all of it falls inwards. */
-import { tone } from "../brand/tone.ts";
+/** The logo or the mascot in the middle, with everything it works with turning round it like a wheel, until all of it falls inwards. */
+import { onAccent, onSecond, SECOND, tone } from "../brand/tone.ts";
 import { words } from "../brand/brand.ts";
 import { drawArt } from "../brand/art.ts";
 import { widthOf } from "../brand/fit.ts";
-import { onAccent } from "../brand/tone.ts";
 import trackData from "../tracks/orbit.json" with { type: "json" };
 import { HEIGHT, WIDTH, type Stage } from "../engine/stage.ts";
 import { Tracks, type Keys } from "../engine/track.ts";
 import { drawSky } from "../parts/backdrop.ts";
 import { clearUp } from "../parts/cut.ts";
 import { drawDots } from "../parts/dots.ts";
-import { blinking, drawGlow, drawPortrait, HELPER } from "../parts/mascot.ts";
+import { drawGlow, drawPortrait, HELPER } from "../parts/mascot.ts";
 import { drawWordmark } from "../parts/wordmark.ts";
 
 const tracks = new Tracks(trackData);
@@ -19,11 +18,11 @@ const START = 505;
 const SHEET = { pitch: 13.125, column: 51.782, row: 13.47 } as const;
 const PORTRAIT = { scale: 1.694, blink: 536 } as const;
 const GLOW = { away: 48.3, step: 16, strength: 0.76 } as const;
-/** The light behind the helper moves round it slowly, against the wheel. */
+/** The light behind it moves round it slowly, against the wheel. */
 const glowAngle = (frame: number): number => 270 - 0.54 * (frame - 516);
 
-const BLUE = tone("#2f6ade");
-const BUBBLE = { font: "medium", color: onAccent() } as const;
+const ACCENT = tone("#3b7ff4");
+const BUBBLE = { font: "medium" } as const;
 const ORBIT = words().orbit;
 
 /** The light of the scene comes from the upper left; what floats in it casts a blue shadow. */
@@ -79,16 +78,16 @@ function drawCart(stage: Stage): void {
 
 function drawBooking(stage: Stage): void {
   const { left, width } = spanOf(BOOKING);
-  drawBubble(stage, [left, -36.5, width, 55.9, 23.8], BLUE);
-  stage.text(BOOKING.text, left + BOOKING.indent, 2.01, { ...BUBBLE, ...BOOKING.set });
+  drawBubble(stage, [left, -36.5, width, 55.9, 23.8], ACCENT);
+  stage.text(BOOKING.text, left + BOOKING.indent, 2.01, { ...BUBBLE, ...BOOKING.set, color: onAccent() });
 }
 
 function drawAnswer(stage: Stage): void {
   const { left, width } = spanOf(ANSWER);
-  drawBubble(stage, [left, -49.3, width, 66.5, 26.3], BLUE);
-  stage.text(ANSWER.text, left + ANSWER.indent, -4.64, { ...BUBBLE, ...ANSWER.set });
+  drawBubble(stage, [left, -49.3, width, 66.5, 26.3], SECOND);
+  stage.text(ANSWER.text, left + ANSWER.indent, -4.64, { ...BUBBLE, ...ANSWER.set, color: onSecond() });
   stage.at(left + width - 39.2, 15.8, 1, () => {
-    stage.disc(0, 0, 17.5, BLUE);
+    stage.disc(0, 0, 17.5, SECOND);
     stage.disc(0, 0, 14, "#ffffff");
     stage.fillPath(THUMB, "#fbdcc3");
     stage.strokePath(FINGERS, 0.55, "#d9a384");
@@ -129,7 +128,7 @@ export function draw(stage: Stage, frame: number): void {
   stage.at(WIDTH / 2, HEIGHT / 2, zoom, () => {
     stage.at(0, 0, PORTRAIT.scale * mascot, () => {
       drawGlow(stage, glowAngle(frame), GLOW);
-      drawPortrait(stage, blinking(frame - PORTRAIT.blink));
+      drawPortrait(stage, frame - PORTRAIT.blink);
     });
     for (const { slot, x, y, draw: drawItem } of ITEMS) {
       const turn = ((angle + slot) * Math.PI) / 180;

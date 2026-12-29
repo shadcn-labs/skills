@@ -1,5 +1,5 @@
 /** A short word is typed as large as the picture, grows into a line, and the line turns out to stand in a prompt that deals out what it works with. */
-import { tone } from "../brand/tone.ts";
+import { INK, tone } from "../brand/tone.ts";
 import { words } from "../brand/brand.ts";
 import { filmWidth, shrink, widthOf } from "../brand/fit.ts";
 import trackData from "../tracks/work.json" with { type: "json" };
@@ -19,7 +19,7 @@ interface Typed {
   readonly caret?: number;
 }
 
-const LARGE = { font: "regular", y: 755.4, size: 615.92, tracking: 0.0008, color: "#000000" } as const;
+const LARGE = { font: "regular", y: 755.4, size: 615.92, tracking: 0.0008, color: INK } as const;
 const LARGE_CARET = { y: 233.5, width: 51, height: 708.5 } as const;
 const FILM_LARGE: ReadonlyArray<readonly [number, Typed]> = [
   [944, { text: "", x: 0, caret: 933.1 }],
@@ -45,7 +45,7 @@ const LARGE_KEYS = FILM_LARGE.map(([frame, { text, x, caret }]): readonly [numbe
   return [frame, { text: here, x: x - longer, caret: caret === undefined ? undefined : caret + longer }];
 });
 
-const SMALL = { font: "regular", y: 593.5, size: 148.6, tracking: 0.0008, color: "#000000" } as const;
+const SMALL = { font: "regular", y: 593.5, size: 148.6, tracking: 0.0008, color: INK } as const;
 const SMALL_CARET = { y: 461.42, width: 12.17, height: 169.04 } as const;
 const FILM_SMALL: ReadonlyArray<readonly [number, Typed]> = [
   [1003, { text: "Wor", x: 601.2, caret: 897.97 }],
@@ -75,7 +75,7 @@ const SMALL_KEYS = FILM_SMALL.map(([frame, { text, x, caret }]): readonly [numbe
 /** The prompt, in the place it has when the apps are out. */
 const PROMPT = { x: 296, y: 463, width: 1334.5, height: 159.5, radius: 32 } as const;
 const BUTTON = { x: 1502.5, y: 494.5, width: 95, height: 96, radius: 33 } as const;
-const PROMPT_TEXT = { font: "regular", x: 336.9, y: 561.6, size: 62.55, tracking: 0.0008, color: "#000000" } as const;
+const PROMPT_TEXT = { font: "regular", x: 336.9, y: 561.6, size: 62.55, tracking: 0.0008, color: INK } as const;
 const FILM_PROMPT: ReadonlyArray<readonly [number, string]> = [
   [1055, "Work across all a"],
   [1057, "Work across all ap"],
@@ -134,7 +134,7 @@ function drawPrompt(stage: Stage, frame: number): void {
   for (const [px, py] of [[middle - 16.9, 540.8], [middle, 523.4], [middle + 16.9, 540.8]]) ctx.lineTo(px, py);
   ctx.moveTo(middle, 523.4);
   ctx.lineTo(middle, 565.4);
-  Object.assign(ctx, { strokeStyle: "#000000", lineWidth: 4.7, lineCap: "butt", lineJoin: "miter" });
+  Object.assign(ctx, { strokeStyle: INK, lineWidth: 4.7, lineCap: "butt", lineJoin: "miter" });
   ctx.stroke();
   const text = hold(PROMPT_KEYS, frame);
   const end = PROMPT_TEXT.x + stage.text(text, PROMPT_TEXT.x, PROMPT_TEXT.y, { ...PROMPT_TEXT, size: PROMPT_TEXT.size * PROMPT_SCALE });

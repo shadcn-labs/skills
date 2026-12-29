@@ -1,6 +1,6 @@
 ---
 name: launch-film
-description: Make a 34-second launch film with sound from a website URL, brand codebase or brief. A brand-tailored recreation of muse-film, shot for shot, with plush 3D props, filmed people, drying ink type and a pop on every cut, at 1080p60 or 4K. Use for a launch video, product film, "introducing" video, feature announcement, or a film in the style of muse-film.
+description: Make a 34-second launch film with sound from a website URL, brand codebase or brief. A brand-tailored recreation of muse-film, shot for shot, in the site's own theme, with its logo as real 3D objects, filmed people, drying ink type and a pop on every cut, at 1080p60 or 4K. Use for a launch video, product film, "introducing" video, feature announcement, or a film in the style of muse-film.
 compatibility: Node.js 22.18+ and npm. Video goes through the system's own frameworks on macOS (needs the Xcode command line tools) and Windows; Linux needs ffmpeg. 3D props need Baku or another 3D tool.
 ---
 
@@ -10,9 +10,11 @@ compatibility: Node.js 22.18+ and npm. Video goes through the system's own frame
 
 “Make a launch film for https://www.shadcn-labs.com/” is a complete request. Deliver a rendered MP4.
 
-The choreography is fixed: 20 scenes, 2,064 frames, 60 frames a second, with every cut, movement, motion blur and sound cue taken from [muse-film](https://github.com/AatmanAJ/muse-film). You bring what makes it the brand's own: **words, art, 3D props and footage**. The engine sets new words in the places of the old ones and moves every colour to the brand's hue.
+The choreography is fixed: 20 scenes, 2,064 frames, 60 frames a second, with every cut, movement, motion blur and sound cue taken from [muse-film](https://github.com/AatmanAJ/muse-film). You bring what makes it the brand's own: **words, art, 3D props and footage**. The engine sets new words in the places of the old ones and repaints the whole film in the site's theme.
 
-Two things decide whether the result looks expensive or cheap: the props have to look like photographs of real objects, and the footage has to show real people. Never fill those slots with flat drawings.
+Three things decide whether it looks like the brand and not like a template: the colours are the site's own, the logo or the brand's real mascot is the hero, and the footage shows real people.
+
+**Never invent a mascot.** Use one only if the site or the codebase already has it, and then exactly as it is: same shape, same colours, no added face or clothes. Every other brand gets its logo in those places.
 
 ## 1. Set up
 
@@ -30,7 +32,9 @@ node engine/src/cli.ts doctor      # which encoder this machine uses
 
 Read the live site and, if there is one, the codebase. Note the source of each fact:
 
-- the mark as SVG, the accent colour, the fonts (static TTF, OTF or WOFF), the exact spelling of the name
+- the mark as SVG, the fonts (static TTF, OTF or WOFF), the exact spelling of the name
+- the theme, from the CSS variables and from a screenshot: page, strongest large tint, text, accent, second colour, darkest colour. Look at how the app icon colours the logo: a yellow brand may well have a black mark
+- whether there is a mascot: search the code for `mascot` and look at the hero, the footer, the empty states and the 404 page
 - the promise, and the one thing the product does
 - facts worth showing: counts, real names, real choices, what it works with
 - logos and icons of the things it works with, as SVG
@@ -43,7 +47,7 @@ Copy [references/brief.example.json](references/brief.example.json) to `project/
 
 ## 4. Make the props
 
-Read [references/props.md](references/props.md). Twelve pictures show one plush character made from the brand's mark: at a laptop, waving, on a key ring, among toys. `engine/props/` builds them with [Baku](https://github.com/anomalyco/baku), a headless Blender for agents. Ask before you install it: it is an 800 MB download. Another 3D tool or an image model works too, as long as the sizes and anchor points in the reference are met.
+Read [references/props.md](references/props.md). Six pictures show the logo as a thing, enamelled on a chain and as an app icon in a clear case, and the small objects around it. A real mascot takes six more. `engine/props/` builds them with [Baku](https://github.com/anomalyco/baku), a headless Blender for agents. Ask before you install it: it is an 800 MB download. Another 3D tool or an image model works too, as long as the sizes and anchor points in the reference are met.
 
 ## 5. Choose the footage
 
@@ -63,7 +67,8 @@ node engine/src/cli.ts film project --draft                                     
 A brief that is not ready is refused with a list of what is missing. Open the images at full size. Check that:
 
 - no line touches the edge or another object, and the longest ones are still easy to read
-- the helper's eyes are open, sharp and in the middle of every round picture
+- beside a screenshot of the site, the film looks like the same company
+- the logo is whole and centred on every disc; a mascot looks like the one on the site
 - both charms hang from the metal ring, and the words on either side clear them
 - text on photographs is legible, and faces are not behind the words
 - the last scene paints the mark with believable strokes (`brand.mark.strokes`)

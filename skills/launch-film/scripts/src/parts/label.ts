@@ -1,16 +1,15 @@
 /** The coloured pointers of the film and the name tags that travel with them. */
 import { widthOf } from "../brand/fit.ts";
-import { onAccent, tone } from "../brand/tone.ts";
+import { onSecond, SECOND, tone } from "../brand/tone.ts";
 import type { Stage } from "../engine/stage.ts";
 
-const TAG_BLUE = tone("#4681f6");
 const RIM = tone("#fbfcff");
 const SHADOW = { dx: 10, dy: 26, blur: 28, alpha: 0.185 } as const;
 
 /** The pointer round its middle, pointing up and to the left. */
 const POINTER = "M-37 -25C-38.2 -33-30.5-38.8-23.6-34.9L22.9-6.1C29.8-1.8 28.2 7.6 20.4 8.9L9 10.7C3.5 11.6-.8 14-3.7 18.7L-12.6 32.3C-17 38.6-27.5 37-29 29.4z";
 
-export function drawPointer(stage: Stage, color = TAG_BLUE): void {
+export function drawPointer(stage: Stage, color = SECOND): void {
   stage.shadow(SHADOW, (ctx) => ctx.arc(-6, 0, 26, 0, Math.PI * 2));
   stage.strokePath(POINTER, 5.2, RIM);
   stage.fillPath(POINTER, color);
@@ -22,14 +21,14 @@ const TAG = { font: "medium", height: 67.2, rim: 1.7, size: 35.34, tracking: 0.0
 export const tagWidth = (text: string): number => widthOf(TAG, text) + 2 * TAG.indent;
 
 /** A name tag round the origin. */
-export function drawTag(stage: Stage, text: string, color = TAG_BLUE): void {
+export function drawTag(stage: Stage, text: string, color = SECOND): void {
   const { font, height, rim, size, tracking, baseline, indent } = TAG;
   const width = tagWidth(text);
   const box = [-width / 2, -height / 2, width, height, height / 2] as const;
   stage.shadow(SHADOW, (ctx) => ctx.roundRect(...box));
   stage.pill(...box, RIM);
   stage.pill(box[0] + rim, box[1] + rim, width - 2 * rim, height - 2 * rim, height / 2 - rim, color);
-  stage.text(text, box[0] + indent, baseline, { font, size, tracking, color: onAccent() });
+  stage.text(text, box[0] + indent, baseline, { font, size, tracking, color: onSecond() });
 }
 
 /** The pointer of the agents: slimmer, with a thicker rim and no shadow. */

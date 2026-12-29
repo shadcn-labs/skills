@@ -21,7 +21,7 @@ const HELP = `node src/cli.ts <command> <project> [options]
   still    frames as PNG: still <project> 120 300:360:10 [--out folder --scale 1]
   compare  another film beside this one: compare <project> 0:2064:40 --with other.mp4 [--out sheet.jpg --columns 2]
   sound    the soundtrack alone [--stems --music track.mp3]
-  props    make the 3D pictures out of props.json, with Baku [--draft --only helper,face]
+  props    make the 3D pictures out of props.json, with Baku [--draft --only charm-chain,icons]
   frames   unpack a video: frames <video.mp4> <folder> [--fps 24]
   cut-out  find the people in a clip: cut-out <clip.mp4> <matte.mp4> (macOS)
   doctor   what encodes and decodes on this machine`;

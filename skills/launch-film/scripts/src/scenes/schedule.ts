@@ -1,5 +1,5 @@
 /** A question with four answers to choose from, and the glove presses the first. */
-import { tone } from "../brand/tone.ts";
+import { INK as INK_COLOR, tone } from "../brand/tone.ts";
 import { words } from "../brand/brand.ts";
 import { refit } from "../brand/fit.ts";
 import trackData from "../tracks/schedule.json" with { type: "json" };
@@ -14,7 +14,7 @@ const tracks = new Tracks(trackData);
 /** From the frame before the first one: the shutter is open there too. */
 const SHOT = [1360, 1444] as const;
 
-const INK = { font: "medium", color: "#000000" } as const;
+const INK = { font: "medium", color: INK_COLOR } as const;
 const { title: QUESTION, choices: CHOICES } = words().schedule;
 const FILM_TITLE = { text: "Schedule a meeting for tomorrow.", x: 90.25, y: 213.7, size: 74.09, tracking: 0.0152 } as const;
 const TITLE = { ...FILM_TITLE, text: QUESTION, ...refit({ ...INK, size: 0 }, FILM_TITLE, QUESTION, { hold: "left", most: 1620 }) };

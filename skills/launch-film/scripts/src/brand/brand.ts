@@ -16,19 +16,48 @@ export interface MarkBrief {
 /** The faces of a brand; `hand1` to `hand3` are the pens that the last word of the second scene tries on. */
 export type BrandFont = "regular" | "medium" | "semibold" | "mono" | "hand1" | "hand2" | "hand3";
 
+/** The colours of the site itself. Whatever is left out follows from the accent. */
+export interface Theme {
+  /** The page: the top of the sky, and plain backgrounds. */
+  readonly paper?: string;
+  /** What the sky deepens to: the strongest large tint of the site. */
+  readonly sky?: string;
+  /** The coloured half of a split picture. */
+  readonly panel?: string;
+  /** Text. */
+  readonly ink?: string;
+  /** The colour beside the accent, for tags and tiles. */
+  readonly second?: string;
+  /** Dark cards, and the shade over filmed pictures. */
+  readonly night?: string;
+}
+
+/** The logo as an app icon: what it stands on, and one colour for it if it does not keep its own. */
+export interface Badge {
+  readonly ground: readonly [from: string, to: string];
+  readonly mark?: string;
+  /** The mark's share of the disc; 1 is the usual one. */
+  readonly size?: number;
+}
+
 export interface Brief {
   readonly brand: {
     readonly name: string;
     readonly accent: string;
     /** Text on the accent. */
     readonly onAccent?: string;
+    readonly theme?: Theme;
+    /** What stands in the middle of things where a brand has no mascot. */
+    readonly badge?: Badge;
+    /** Only for a mascot that the brand really has: its pictures then take the place of the badge. */
+    readonly mascot?: boolean;
     readonly mark: MarkBrief;
     readonly fonts?: Readonly<Partial<Record<BrandFont, string>>>;
   };
   /** Icons and logos by name; words name them. */
   readonly art: Readonly<Record<string, string>>;
   /** Where the two charms of the key ring hang from, in pixels of their pictures. */
-  readonly keyring: { readonly cape: readonly [x: number, y: number]; readonly case: readonly [x: number, y: number] };
+  readonly keyring: { readonly chain: readonly [x: number, y: number]; readonly case: readonly [x: number, y: number] };
   /** The outline of the wall behind the face in `awake.mp4`, round the middle of the picture, which has a radius of 182. */
   readonly daydream?: { readonly wall?: ReadonlyArray<readonly [x: number, y: number]> };
   readonly words: Words;

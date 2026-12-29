@@ -1,7 +1,7 @@
 /** Four words beside a card with what it can reach. Both sides run at 18 pictures a second. */
 import { words } from "../brand/brand.ts";
 import { refit, relay, relayRows } from "../brand/fit.ts";
-import { toneA } from "../brand/tone.ts";
+import { PAPER, toneA } from "../brand/tone.ts";
 import trackData from "../tracks/connections.json" with { type: "json" };
 import { stepped } from "../engine/clock.ts";
 import { HEIGHT, WIDTH, type Stage } from "../engine/stage.ts";
@@ -37,7 +37,6 @@ const wider = (end: "left" | "right", pick: (...values: number[]) => number): nu
   pick(...ROWS.map((row) => row[end])) - pick(...ROWS.map((row) => row.film[end]));
 const CLEAR = [79 + wider("left", Math.min), 416, 787 + wider("right", Math.max), 656] as const;
 
-const PAPER = "#f3f3f3";
 const SPECK = { x: 1010.8, y: 793.5 } as const;
 const CARD = { x: 1070, y: 342, width: 1100, height: 393, radius: 58, color: "#fcfcfc" } as const;
 const HEADING = { font: "smallMedium", size: 63.15, tracking: -0.0239, color: "#000000", alpha: 0.218 } as const;

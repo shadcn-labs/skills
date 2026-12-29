@@ -5,7 +5,7 @@
 import { drawArt } from "../brand/art.ts";
 import { words } from "../brand/brand.ts";
 import { refit } from "../brand/fit.ts";
-import { onAccent, tone } from "../brand/tone.ts";
+import { onSecond, SECOND, tone } from "../brand/tone.ts";
 import type { Stage } from "../engine/stage.ts";
 import { drawMark } from "./mark.ts";
 
@@ -101,8 +101,8 @@ const COLUMNS: ReadonlyArray<readonly [x: number, lines: ReadonlyArray<readonly 
 ];
 /** The two things on offer: the square, its little picture, two lines and a price. */
 const OFFERS = [
-  { y: 892.6, square: ["#ebccb5", "#f1dac8"], sign: "#f8eee6", lines: ["#e7e7e7", "#eaeaea"], price: [tone("#96c7f0"), tone("#a4ccf1")] },
-  { y: 987.7, square: ["#e4f4d5", "#eef6e5"], sign: "#f5faf0", lines: ["#f1f1f1", "#f4f4f4"], price: [tone("#cee2f7"), tone("#d6e7f9")] },
+  { y: 892.6, square: [tone("#8eb2f5"), tone("#a9c5f7")], sign: tone("#e9eefc"), lines: ["#e7e7e7", "#eaeaea"], price: [tone("#96c7f0"), tone("#a4ccf1")] },
+  { y: 987.7, square: [tone("#c3d5f9"), tone("#d2dff9")], sign: tone("#f0f3fc"), lines: ["#f1f1f1", "#f4f4f4"], price: [tone("#cee2f7"), tone("#d6e7f9")] },
 ] as const;
 /** A picture sign: a hill and a sun in a frame, 10 by 10 round its middle. */
 const PICTURE = "M-4 -5H4A1 1 0 0 1 5 -4V4A1 1 0 0 1 4 5H-4A1 1 0 0 1 -5 4V-4A1 1 0 0 1 -4 -5ZM-3.8 3.2H3.8L1.4 -.6L-.6 2L-2 .4Z";
@@ -125,7 +125,7 @@ export function drawShop(stage: Stage): void {
     box(stage, [left, bar, width, 76.6], 0, tone("#1784e4"));
   });
   for (const [x, color] of LIGHTS) stage.disc(x, 562, 9.9, color);
-  box(stage, [429, 602, 40, 34], 6, "#bbcf45");
+  box(stage, [429, 602, 40, 34], 6, SECOND);
   box(stage, [442.8, 597.5, 46, 45.5], 6, tone("#59dafb"));
   box(stage, [493.5, 606, 61.3, 17.8], 3, tone("#60b7fe"));
   box(stage, [493.5, 627, 45, 10], 3, tone("#60b7fe"));
@@ -136,9 +136,9 @@ export function drawShop(stage: Stage): void {
   stage.fillPath("M1260 659L1270 650.7L1280 659Z", "#fdfdfd");
   for (const [x, lines] of COLUMNS) for (const [y, w, h, color] of lines) box(stage, [x, y, w, h], 4, color);
 
-  box(stage, [1120.9, 690, 341.7, 180.5], 8, down(stage, [[690, "#e0df86"], [870, "#e0e19a"]]));
-  stage.strokePath("M1435.4 771.6L1443.6 781L1435.4 790.4M1142.6 771.6L1134.4 781L1142.6 790.4", 2.8, "#b7ab62");
-  for (const line of [[1136.7, 818.4, 245.3, 12.3], [1137, 841.8, 143.5, 12.6], [1291.7, 841.8, 32, 12.5]] as const) box(stage, line, 5, "#d2d18e");
+  box(stage, [1120.9, 690, 341.7, 180.5], 8, down(stage, [[690, tone("#9dbdf8")], [870, tone("#aec8f8")]]));
+  stage.strokePath("M1435.4 771.6L1443.6 781L1435.4 790.4M1142.6 771.6L1134.4 781L1142.6 790.4", 2.8, tone("#5d8bee"));
+  for (const line of [[1136.7, 818.4, 245.3, 12.3], [1137, 841.8, 143.5, 12.6], [1291.7, 841.8, 32, 12.5]] as const) box(stage, line, 5, tone("#7fa6f1"));
   for (const { y, square, sign, lines, price } of OFFERS) {
     box(stage, [1120.9, y, 84.2, 76.6], 6, down(stage, [[y, square[0]], [y + 76.6, square[1]]]));
     stage.at(1163.5, y + 38.6, 2.1, () => stage.fillPath(PICTURE, sign, "evenodd"));
@@ -200,10 +200,9 @@ export function drawMarkTile(stage: Stage): void {
   });
 }
 
-/** The last tile, in the colour of the brand. */
-export function drawAccentTile(stage: Stage): void {
+/** The last tile, in the second colour of the brand. */
+export function drawSecondTile(stage: Stage): void {
   const [x, y, side] = [1728.5, 911.7, 126];
-  stage.pill(x, y, side, side, 0, tone("#6b92e5"));
-  stage.pillOutline(x, y, side, side, 0, 1.6, tone("#4a74d8"));
-  stage.at(x + side / 2, y + side / 2, 1, () => drawArt(stage, words().agents.tile, 74, onAccent()));
+  stage.pill(x, y, side, side, 0, SECOND);
+  stage.at(x + side / 2, y + side / 2, 1, () => drawArt(stage, words().agents.tile, 74, onSecond()));
 }

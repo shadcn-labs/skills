@@ -19,7 +19,12 @@ const { canvas, stage } = openStage(scale);
 const drawFrame = await openFilm();
 
 parentPort!.on("message", async (frame: number) => {
-  await drawFrame(stage, frame);
+  try {
+    await drawFrame(stage, frame);
+  } catch (error) {
+    // Errors of the canvas lose their words on the way to the main thread; a plain one keeps them.
+    throw new Error(`frame ${frame}: ${error instanceof Error ? error.message : String(error)}`);
+  }
   const pixels = Uint8Array.from(canvas.data());
   parentPort!.postMessage({ frame, pixels } satisfies Painted, [pixels.buffer]);
 });

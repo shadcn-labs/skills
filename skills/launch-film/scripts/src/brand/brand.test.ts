@@ -10,17 +10,18 @@ import { Path2D as SkiaPath } from "@napi-rs/canvas";
 import { art, loadArt } from "./art.ts";
 import { setBrief, type Brief } from "./brand.ts";
 import { remap } from "./fit.ts";
-import { tone } from "./tone.ts";
 import { wordFaults } from "./words.ts";
 
 const folder = mkdtempSync(join(tmpdir(), "brand-"));
 test.after(() => rmSync(folder, { recursive: true }));
 
+const THEME = { paper: "#fffdf8", sky: "#ffd873", panel: "#ffca4d", ink: "#111114" } as const;
+
 const briefWith = (accent: string, files: Readonly<Record<string, string>>): Brief => {
   mkdirSync(folder, { recursive: true });
   for (const [name, svg] of Object.entries(files)) writeFileSync(join(folder, `${name}.svg`), svg);
   const paths = Object.fromEntries(Object.keys(files).map((name) => [name, `${name}.svg`]));
-  return { brand: { name: "Orbit", accent, mark: { art: "mark.svg" } }, art: paths } as unknown as Brief;
+  return { brand: { name: "Orbit", accent, theme: THEME, mark: { art: "mark.svg" } }, art: paths } as unknown as Brief;
 };
 
 test("an SVG is painted as its attributes, classes and styles say", async () => {
@@ -57,8 +58,19 @@ test("a brief is told all that it lacks, by name", () => {
   }
 });
 
-test("the film's own blue becomes the accent, and grey stays grey", () => {
-  // `tone` remembers colours, so this file stays with one brand.
-  assert.equal(tone("#3b7ff4"), "#3b7ff4");
-  assert.equal(tone("#808080"), "#808080");
+test("the blues of the film become the colours of the site, and grey stays grey", async () => {
+  // The colours are read from the brief once, when the module loads.
+  setBrief(briefWith("#ffbe25", {}), folder);
+  const { onAccent, tone, WET } = await import("./tone.ts");
+  assert.equal(tone("#3b7ff4"), "#ffbe25", "the accent");
+  assert.equal(tone("#808080"), "#808080", "grey");
+  const near = (color: string, wanted: string): void => {
+    const away = [1, 3, 5].map((i) => Math.abs(parseInt(color.slice(i, i + 2), 16) - parseInt(wanted.slice(i, i + 2), 16)));
+    assert.ok(Math.max(...away) <= 14, `${color} is not near ${wanted}`);
+  };
+  near(tone("#f0eef2"), THEME.paper);
+  near(tone("#d1d9ee"), THEME.sky);
+  near(tone("#222429"), THEME.ink);
+  assert.equal(onAccent(), THEME.ink, "a light accent has dark writing on it");
+  assert.notEqual(WET, "#ffbe25", "yellow writing on a yellow sky is darker than the accent");
 });

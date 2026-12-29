@@ -1,4 +1,5 @@
 /** A black dot shrinks, and three words are pushed out of it word by word. */
+import { INK, PAPER } from "../brand/tone.ts";
 import { words } from "../brand/brand.ts";
 import { filmWidth, remap } from "../brand/fit.ts";
 import trackData from "../tracks/get-things-done.json" with { type: "json" };
@@ -29,10 +30,10 @@ const discAt = (frame: number): number => remap(tracks.at("disc.x", frame), [[DI
 const WORDS = FILM.map((word, i) => ({ ...word, text: words().done[i], shift: word.shift + discAt(word.frame) - tracks.at("disc.x", word.frame) }));
 
 export function draw(stage: Stage, frame: number): void {
-  stage.background("#fcfcfc");
+  stage.background(PAPER);
   const paint = (on: Stage, time: number): void => {
     const lift = tracks.at("lift", time);
-    on.disc(discAt(frame), 540 + lift, tracks.at("disc.r", time), "#000000");
+    on.disc(discAt(frame), 540 + lift, tracks.at("disc.r", time), INK);
     const words = WORDS.filter((w) => frame >= w.frame);
     if (!words.length) return;
     let x = LINE.x + words[words.length - 1].shift;

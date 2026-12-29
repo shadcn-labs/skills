@@ -1,15 +1,13 @@
 /** Three pens that a word of the line is written with, in the place of the plain one. */
-import { tone } from "../brand/tone.ts";
 import { shrink, widthOf } from "../brand/fit.ts";
 import type { Stage } from "../engine/stage.ts";
-import { BLACK } from "./ink.ts";
+import { BLACK, BLUE } from "./ink.ts";
 
-const PEN = tone("#366ad3");
 /** The size of each, next to that of the line: handwriting is small for its size. */
 const HANDS = {
-  hand1: { color: PEN, size: 1.7 },
+  hand1: { color: BLUE, size: 1.7 },
   hand2: { color: BLACK, size: 2 },
-  hand3: { color: PEN, size: 1.62 },
+  hand3: { color: BLUE, size: 1.62 },
 } as const;
 
 export type Hand = keyof typeof HANDS;

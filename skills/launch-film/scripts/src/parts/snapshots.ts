@@ -1,18 +1,22 @@
-/** The cards of the opening that look like photographs: a wall with a hedge, a screen, a gadget in a hand, some toys. */
-import { words } from "../brand/brand.ts";
+/** The cards of the opening that look like photographs: a wall with a hedge, a screen, a gadget, some toys or the logo. */
+import { brief, words } from "../brand/brand.ts";
+import { onAccent, tone } from "../brand/tone.ts";
 import { shrink, widthOf } from "../brand/fit.ts";
 import { picture } from "../engine/pictures.ts";
 import type { Stage } from "../engine/stage.ts";
 import { onCard } from "./cards.ts";
 import { drawMark } from "./mark.ts";
-import { TYPING } from "./mascot.ts";
+import { drawWorker, HELPER } from "./mascot.ts";
 import { drawWordmark } from "./wordmark.ts";
 
 const HEDGE = "hedge.webp";
 const HAND = "gadget.webp";
 const WAVING = "waving.webp";
 const TOYS = "toys.webp";
-export const SNAPSHOT_PICTURES = [HEDGE, HAND, WAVING, TOYS, TYPING] as const;
+const { badge, mascot: MASCOT = false } = brief().brand;
+export const SNAPSHOT_PICTURES: readonly string[] = [HEDGE, HAND, ...HELPER, ...(MASCOT ? [WAVING, TOYS] : [])];
+/** The mark in full colour: what it stands on, and its own colour there. */
+const [GROUND, MARK] = [badge?.ground ?? [tone("#3b7ff4"), tone("#3b7ff4")], badge ? badge.mark : onAccent()] as const;
 
 type Stops = ReadonlyArray<readonly [place: number, color: string]>;
 
@@ -67,7 +71,7 @@ export function drawWorking(stage: Stage): void {
   onCard(stage, fade(stage, [-133, -132, 133, 132], MINT), () => {
     stage.within((ctx) => ctx.arc(-41, -73, 52, 0, Math.PI * 2), () => {
       stage.pill(-93, -125, 104, 104, 0, fade(stage, [0, -125, 0, -21], [[0, "#dce8e3"], [1, "#d5d5c3"]]));
-      stage.at(-103, -124, 0.1123, () => stage.ctx.drawImage(picture(TYPING), 0, 0));
+      stage.at(-41, -73, 1, () => drawWorker(stage, 52, -62, -51, 0.1123));
     });
     const bubble = (ctx: CanvasRenderingContext2D): void => ctx.roundRect(-116, -26, 150, 90, 19);
     stage.at(0, 0, 1, () => {
@@ -88,19 +92,26 @@ const WAVERS = {
   suited: { half: 320, x: -51.7, y: -34, scale: 0.298 },
 } as const;
 
-/** The gadget in somebody's hand. The dots of the background run across it. */
+/** The gadget with somebody or something on its screen. The dots of the background run across it. */
 export function drawGadget(stage: Stage, waver: keyof typeof WAVERS): void {
   onCard(stage, "#fefefe", () =>
     stage.at(-4.5, -54.5, 1, () => {
       const hand = 0.306;
       stage.at(-305 * hand, -347 * hand, hand, () => stage.ctx.drawImage(picture(HAND), 0, 0));
       const { half, x, y, scale } = WAVERS[waver];
-      stage.within((ctx) => ctx.roundRect(-34, -34, 68, 74, 14), () => stage.ctx.drawImage(picture(WAVING), half, 0, 320, 320, x, y, 320 * scale, 320 * scale));
+      stage.within((ctx) => ctx.roundRect(-34, -34, 68, 74, 14), () => {
+        if (MASCOT) return stage.ctx.drawImage(picture(WAVING), half, 0, 320, 320, x, y, 320 * scale, 320 * scale);
+        if (waver === "suited") stage.pill(-34, -34, 68, 74, 0, fade(stage, [0, -34, 0, 40], [[0, GROUND[0]], [1, GROUND[1]]]));
+        stage.at(0, 3, 1, () => drawMark(stage, 46, { color: waver === "suited" ? MARK : "#ffffff" }));
+      });
     }));
 }
 
-/** Three toys against a pale sky. */
+/** Three toys against a pale sky; or the logo, so close that it runs out of the card. */
 export function drawToys(stage: Stage): void {
+  if (!MASCOT) {
+    return onCard(stage, fade(stage, [0, -132, 0, 132], [[0, GROUND[0]], [1, GROUND[1]]]), () => stage.at(26, 18, 1, () => drawMark(stage, 330, { color: MARK }), -12));
+  }
   onCard(stage, fade(stage, [0, -132, 0, 132], [[0, "#dfe3f3"], [0.5, "#d5e2f2"], [1, "#c3dbf0"]]), () => {
     const toys = picture(TOYS);
     stage.at(-283, -117, 1, () => {

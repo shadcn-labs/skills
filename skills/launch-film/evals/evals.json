@@ -6,28 +6,47 @@
       "prompt": "Make a launch film for https://www.shadcn-labs.com/.",
       "expected_output": "A project folder and a 1920x1080, 60 fps MP4 of 34.4 seconds with sound, in the brand's colours, words, props and footage.",
       "files": [],
-      "expectations": ["The film has 2064 frames and an audio track", "No words, names or pictures of the reference film are left on screen", "Project names and counts match the homepage", "The accent is #f06292 and the pixel S comes from the site header", "The helper is a rendered 3D object, not a flat drawing"]
+      "expectations": [
+        "The film has 2064 frames and an audio track",
+        "No words, names or pictures of the reference film are left on screen",
+        "Project names and counts match the homepage",
+        "The accent is #f06292, the sky is the site's cream and the pixel S comes from the site header",
+        "No mascot is invented: the logo stands in the round pictures and hangs on the key ring as a solid object"
+      ]
     },
     {
       "id": 2,
       "prompt": "Our repo is in this folder. I want a launch video like the muse film, with our mascot instead of theirs.",
-      "expected_output": "A film whose twelve pictures show the user's mascot, at the sizes and anchor points of references/props.md.",
+      "expected_output": "A film whose twelve pictures show the user's own mascot, at the sizes and anchor points of references/props.md.",
       "files": [],
-      "expectations": ["The mascot is taken from the repo", "The three helper pictures differ only at the eyes", "The user is asked before a large 3D tool is installed", "The user is told once that the design follows a film by Meta"]
+      "expectations": [
+        "The mascot is the one in the repo, with its outline, colours and eyes, and nothing added",
+        "The three helper pictures differ only at the eyes",
+        "The user is asked before a large 3D tool is installed",
+        "The user is told once that the design follows a film by Meta"
+      ]
     },
     {
       "id": 3,
       "prompt": "Change the sentence at the end of my launch film to \"You make the call\" and render it again.",
       "expected_output": "words.control has three pieces, and only that scene differs.",
       "files": [],
-      "expectations": ["words.control still has three pieces", "The scene is checked as a still before the full render", "launch-film.mp4 is replaced and has 2064 frames"]
+      "expectations": [
+        "words.control still has three pieces",
+        "The scene is checked as a still before the full render",
+        "launch-film.mp4 is replaced and has 2064 frames"
+      ]
     },
     {
       "id": 4,
       "prompt": "I bought the licensed sound effects of the original. Use them.",
       "expected_output": "The recordings lie in audio/licensed under the names of its README, and the mix uses them.",
       "files": [],
-      "expectations": ["Files are named as in audio/licensed/README.md", "The recordings are not committed or passed on", "The soundtrack is mixed again and joined to the picture"]
+      "expectations": [
+        "Files are named as in audio/licensed/README.md",
+        "The recordings are not committed or passed on",
+        "The soundtrack is mixed again and joined to the picture"
+      ]
     }
   ]
 }

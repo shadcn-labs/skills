@@ -1,4 +1,5 @@
 /** What it does, in five pieces: the words push each other aside as they come in, and the last one tries on some handwriting. */
+import { INK } from "../brand/tone.ts";
 import { words } from "../brand/brand.ts";
 import { relay, remap } from "../brand/fit.ts";
 import trackData from "../tracks/do-more.json" with { type: "json" };
@@ -11,7 +12,7 @@ import { drawArrow, drawHandles, drawSelection } from "../parts/pointer.ts";
 
 const tracks = new Tracks(trackData);
 
-const STYLE = { font: "medium", size: 85.55, tracking: 0.0145, color: "#000000" } as const;
+const STYLE = { font: "medium", size: 85.55, tracking: 0.0145, color: INK } as const;
 const BASELINE = 570.85;
 
 /** The line grows twice. The words that are new push the others to the left. */

@@ -1,4 +1,5 @@
-/** The name and who is behind it, beside a diagram: the helper, and two of the instructions it follows. */
+/** The name and who is behind it, beside a diagram: the logo or the mascot, and two of the instructions it follows. */
+import { NIGHT, PAPER } from "../brand/tone.ts";
 import { words } from "../brand/brand.ts";
 import { drawArt } from "../brand/art.ts";
 import { relayRows } from "../brand/fit.ts";
@@ -6,7 +7,7 @@ import trackData from "../tracks/meet.json" with { type: "json" };
 import { HEIGHT, WIDTH, type Stage } from "../engine/stage.ts";
 import { sample, Tracks, type Keys } from "../engine/track.ts";
 import { freshWord } from "../parts/ink.ts";
-import { blinking, drawGlow, drawPortrait, HELPER } from "../parts/mascot.ts";
+import { drawGlow, drawPortrait, HELPER } from "../parts/mascot.ts";
 import { drawPanel } from "../parts/panel.ts";
 import { drawSpecks } from "../parts/paper.ts";
 
@@ -40,7 +41,6 @@ const BLINK = 340;
 const LABEL = { font: "smallMedium", size: 24.4, tracking: -0.003, color: "#363636" } as const;
 const NOTE = { font: "small", size: 23.65, tracking: -0.003, color: "#8c8c8c" } as const;
 const NOTE_LINE = 34.15;
-const CARD = "#181818";
 
 const { email: EMAIL, shopping: SHOPPING } = words().meet;
 const SIGN = 25;
@@ -121,14 +121,14 @@ function drawConnectors(stage: Stage, frame: number, zoom: number): void {
 function drawEmail(stage: Stage): void {
   stage.at(1455.8, 192.6, 1, () => drawArt(stage, EMAIL.label.art, SIGN, LABEL.color));
   stage.text(EMAIL.label.text, 1481.6, 201.4, LABEL);
-  stage.pill(1422.1, -400, 800, 551, 46, CARD);
+  stage.pill(1422.1, -400, 800, 551, 46, NIGHT);
   EMAIL.note.forEach((line, i) => stage.text(line, 1459.6, 101.8 - (EMAIL.note.length - 1 - i) * NOTE_LINE, NOTE));
 }
 
 function drawShopping(stage: Stage): void {
   stage.at(1556.1, 837, 1, () => drawArt(stage, SHOPPING.label.art, SIGN, LABEL.color));
   stage.text(SHOPPING.label.text, 1582.6, 845.6, LABEL);
-  stage.pill(1515.9, 884.6, 800, 600, 46, CARD);
+  stage.pill(1515.9, 884.6, 800, 600, 46, NIGHT);
   SHOPPING.note.forEach((line, i) => stage.text(line, 1553.3, 945 + i * NOTE_LINE, NOTE));
 }
 
@@ -137,12 +137,12 @@ export const pictures = (): readonly string[] => HELPER;
 export function draw(stage: Stage, frame: number): void {
   const { zoom, left, diagram, email, shop } = tracks.group("", ["zoom", "left", "diagram", "email", "shop"], frame);
   const zoomed = (paint: () => void): void => stage.at(WIDTH / 2, HEIGHT / 2, zoom, () => stage.at(-WIDTH / 2, -HEIGHT / 2, 1, paint));
-  stage.background("#f5f5f5");
+  stage.background(PAPER);
   zoomed(() => {
     drawSpecks(stage, SPECK.x, SPECK.y + left);
     stage.at(MASCOT.x, MASCOT.y + diagram, 1, () => drawGlow(stage, 220.4 - 1.2 * (frame - 380), GLOW));
     drawConnectors(stage, frame, zoom);
-    stage.at(MASCOT.x, MASCOT.y + diagram, 1, () => drawPortrait(stage, blinking(frame - BLINK)));
+    stage.at(MASCOT.x, MASCOT.y + diagram, 1, () => drawPortrait(stage, frame - BLINK));
     stage.at(0, email, 1, () => drawEmail(stage));
     stage.at(0, shop, 1, () => drawShopping(stage));
   });

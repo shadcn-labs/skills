@@ -1,5 +1,5 @@
 /** Three words of comfort: they come in one by one while everything moves away, in front of an editor where the code is being written. */
-import { tone } from "../brand/tone.ts";
+import { INK, tone } from "../brand/tone.ts";
 import { words } from "../brand/brand.ts";
 import { relay } from "../brand/fit.ts";
 import trackData from "../tracks/safeguard.json" with { type: "json" };
@@ -9,7 +9,7 @@ import { drawCodeEditor } from "../parts/code-editor.ts";
 
 const tracks = new Tracks(trackData);
 
-const LINE = { font: "medium", size: 136.2, tracking: -0.0251, y: 572.95, color: "#000000" } as const;
+const LINE = { font: "medium", size: 136.2, tracking: -0.0251, y: 572.95, color: INK } as const;
 const FILM = [{ text: "built", x: 450.34 }, { text: "in", x: 727.4 }, { text: "safeguard", x: 855.9 }] as const;
 const LAID = relay(LINE, FILM, words().safeguard, { most: 1420 });
 const WORDS = FILM.map(({ text: track }, i) => ({ track, text: words().safeguard[i], x: LAID.at[i] }));

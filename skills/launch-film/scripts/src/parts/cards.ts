@@ -1,5 +1,5 @@
 /**
- * The cards that fly past in the opening, each round its middle: a day being organised, a chat, a helper among its apps, a
+ * The cards that fly past in the opening, each round its middle: a day being organised, a chat, the brand among its apps, a
  * page of words. The ones that look like photographs are in snapshots.ts.
  */
 import { drawArt } from "../brand/art.ts";
@@ -9,11 +9,10 @@ import { tone } from "../brand/tone.ts";
 import { picture } from "../engine/pictures.ts";
 import type { Stage } from "../engine/stage.ts";
 import { drawMark } from "./mark.ts";
-import { TYPING } from "./mascot.ts";
+import { drawFront, drawWorker, HELPER } from "./mascot.ts";
 
-export const FACE = "face.webp";
-export const ICONS = "icons.webp";
-export const CARD_PICTURES = [FACE, ICONS, TYPING] as const;
+const ICONS = "icons.webp";
+export const CARD_PICTURES = [ICONS, ...HELPER] as const;
 
 /** Nearly all the cards have this size. */
 export const CARD = { width: 267.2, height: 264.2 } as const;
@@ -25,21 +24,6 @@ export function onCard(stage: Stage, color: string | CanvasGradient, draw: () =>
     stage.pill(-width / 2, -height / 2, width, height, 0, color);
     draw();
   });
-}
-
-/** The middle between the eyes of the face, and the distance from one to the other, in pixels of the picture. */
-const EYES = { x: 448.5, y: 295, apart: 227 } as const;
-
-/** The helper's face with the middle between its eyes at the origin. Its fur goes on below the picture, as if in a mirror. */
-export function drawFace(stage: Stage, apart: number, tilt = 0): void {
-  const { ctx } = stage;
-  const face = picture(FACE);
-  stage.at(0, 0, apart / EYES.apart, () => {
-    ctx.translate(-EYES.x, -EYES.y);
-    ctx.drawImage(face, 0, 0);
-    ctx.scale(1, -1);
-    ctx.drawImage(face, 0, 1 - 2 * face.height);
-  }, tilt);
 }
 
 interface Chip {
@@ -74,7 +58,7 @@ const THINGS: ReadonlyArray<readonly [cell: readonly [column: number, row: numbe
 const DAY_SET = { font: "smallSemibold", size: 12.62 } as const;
 const DAY = { text: words().cards.organizing, set: DAY_SET, size: DAY_SET.size * shrink(widthOf(DAY_SET, words().cards.organizing), 142) };
 
-/** A line about the day, with the helper in the middle of all that it has to think of. */
+/** A line about the day, with the brand in the middle of all that there is to think of. */
 export function drawOrganizing(stage: Stage): void {
   onCard(stage, "#ffffff", () => {
     for (const [[column, row], x, y, size] of THINGS) {
@@ -83,7 +67,7 @@ export function drawOrganizing(stage: Stage): void {
     const round = (ctx: CanvasRenderingContext2D): void => ctx.arc(1.4, -16.4, 28.6, 0, Math.PI * 2);
     stage.shadow({ blur: 4, alpha: 0.05 }, round);
     stage.disc(1.4, -16.4, 28.6, "#fdfdfd");
-    stage.within(round, () => stage.at(1.4, -24.8, 1, () => drawFace(stage, 16.8)));
+    stage.at(1.4, -16.4, 1, () => drawFront(stage, 28.6, { x: 0, y: -8.4, apart: 16.8 }));
     stage.shadow({ dy: 7, blur: 3.2, alpha: 0.05 }, (ctx) => ctx.roundRect(-78, 8, 158, 31.6, 12));
     stage.pill(-78, 8, 158, 31.6, 12, "#ffffff");
     stage.text(DAY.text, 1, 26.6, { ...DAY.set, size: DAY.size, align: "center", color: tone("#17181a") });
@@ -125,7 +109,7 @@ export function drawChat(stage: Stage): void {
     say(SECOND_YES, -121.7, -4.9, 5.74, "right");
 
     drawChip(stage, { x: 73.7, y: 27.1, width: 34.4, height: 34.4 });
-    stage.within((ctx) => ctx.arc(73.7, 27.1, 15.6, 0, Math.PI * 2), () => stage.at(73.8, 23, 1, () => drawFace(stage, 9)));
+    stage.at(73.7, 27.1, 1, () => drawFront(stage, 15.6, { x: 0.1, y: -4.1, apart: 9 }));
 
     drawChip(stage, { x: -119.8, y: 47.4, width: 31.4, height: 25.6 });
     stage.at(-120.4, 47.4, 1, () => drawBulb(stage));
@@ -138,7 +122,7 @@ export function drawChat(stage: Stage): void {
 }
 
 const APPS_CARD = { width: 265.6, height: 261.6 } as const;
-const HELPER = { x: 2.2, y: 29.5, radius: 54.5 } as const;
+const MIDDLE = { x: 2.2, y: 29.5, radius: 54.5 } as const;
 
 /** The paper under the apps: the dots of the background run across it, so it is painted before them. */
 export const drawAppsPaper = (stage: Stage): void => onCard(stage, "#ffffff", () => {}, APPS_CARD);
@@ -156,9 +140,9 @@ function drawApp(stage: Stage, art: string, size: number): void {
   drawArt(stage, art, size * 0.66);
 }
 
-/** The helper at its laptop, and the apps it works with. */
+/** The brand in the middle of the apps it works with. */
 export function drawApps(stage: Stage): void {
-  const { x, y, radius } = HELPER;
+  const { x, y, radius } = MIDDLE;
   stage.within((ctx) => ctx.rect(-APPS_CARD.width / 2, -APPS_CARD.height / 2, APPS_CARD.width, APPS_CARD.height), () => {
     PLACES.forEach(([left, top, size], i) => stage.at(left, top, 1, () => drawApp(stage, words().cards.apps[i], size)));
     stage.shadow({ dy: 2, blur: 5, alpha: 0.07 }, (ctx) => ctx.arc(x, y, radius, 0, Math.PI * 2));
@@ -167,8 +151,7 @@ export function drawApps(stage: Stage): void {
     paint.addColorStop(0.7, tone("#f1eef2"));
     paint.addColorStop(1, "#d9d4d8");
     stage.disc(x, y, radius, paint);
-    stage.within((ctx) => ctx.arc(x, y, radius, 0, Math.PI * 2), () =>
-      stage.at(x - 63.4, y - 51.3, 0.1159, () => stage.ctx.drawImage(picture(TYPING), 0, 0)));
+    stage.at(x, y, 1, () => drawWorker(stage, radius, -63.4, -51.3, 0.1159));
   });
 }
 

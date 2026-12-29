@@ -1,5 +1,5 @@
 /** It works while you do not: apps turn round a daydreamer like a wheel seen from above, then drift apart. */
-import { tone } from "../brand/tone.ts";
+import { NIGHT, onAccent, onSecond, SECOND, tone } from "../brand/tone.ts";
 import { words } from "../brand/brand.ts";
 import { drawArt } from "../brand/art.ts";
 import trackData from "../tracks/background.json" with { type: "json" };
@@ -11,7 +11,7 @@ import { drawSky } from "../parts/backdrop.ts";
 import { DAYDREAM_RADIUS, daydreamPictures, drawDaydream } from "../parts/daydream.ts";
 import { drawDots } from "../parts/dots.ts";
 import { drawPointer, drawTag, tagWidth } from "../parts/label.ts";
-import { blinking, drawBadge, PORTRAIT_RADIUS, HELPER } from "../parts/mascot.ts";
+import { drawBadge, HELPER, PORTRAIT_RADIUS } from "../parts/mascot.ts";
 
 const tracks = new Tracks(trackData);
 const START = 1621;
@@ -20,7 +20,7 @@ const SCATTER = 1759;
 /** The middle of the picture, and of everything in it. */
 const [CX, CY] = [WIDTH / 2, HEIGHT / 2];
 
-/** The places round the wheel, by the names of their tracks. The helper has the second one, and the brand's art the others. */
+/** The places round the wheel, by the names of their tracks. The logo or the mascot has the second one, and the brand's art the others. */
 const PLACES = ["asana", "mascot", "cube", "heart", "notion", "sheet", "slides", "phone", "gmail", "cart", "slack", "dropbox"] as const;
 const ART = PLACES.map((_, i) => (i === 1 ? undefined : words().background.discs[i ? i - 1 : 0]));
 /** How large the art is, in radii of its disc. */
@@ -72,7 +72,7 @@ const lineTo = ({ x, y }: Disc): string => {
   return `M${CX} ${CY}C${CX + reach} ${CY} ${x - reach} ${y} ${x} ${y}`;
 };
 
-const EDGE = { outside: 0.012, inside: 0.0205, color: tone("#3b67c6"), paper: "#f5f5f5" } as const;
+const EDGE = { outside: 0.012, inside: 0.0205, color: tone("#3b67c6") } as const;
 /** Light from the upper left: blue below the apps, black below the daydream. All of it in radii of what throws it. */
 const BLUE_SHADE = { dx: 0.175, dy: 0.18, blur: 0.275, alpha: 0.6, color: tone("#4b7edf") } as const;
 const BLACK_SHADE = { dx: 0.527, dy: 0.555, blur: 0.405, alpha: 0.315, color: "#000000" } as const;
@@ -81,20 +81,26 @@ type Shade = { readonly [key in keyof typeof BLUE_SHADE]: (typeof BLUE_SHADE)[ke
 const shade = (stage: Stage, { dx, dy, blur, alpha, color }: Shade, { x, y, radius }: Disc): void =>
   stage.shadow({ dx: dx * radius, dy: dy * radius, blur: blur * radius, alpha, color }, (ctx) => ctx.arc(x, y, radius, 0, Math.PI * 2));
 
-/** The helper blinks twice. */
-const eyes = (frame: number): number => Math.min(blinking(frame - 1653), blinking(frame - 1743));
+/** The badge blinks, or gleams, twice. */
+const blinked = (frame: number): number => frame - (frame < 1743 ? 1653 : 1743);
 
-function drawApp(stage: Stage, frame: number, art: string | undefined, disc: Disc): void {
+/** The discs take turns in the colours of the brand, most of them on paper. The others have their art in one colour. */
+const [ON_PAPER, FULL, BESIDE, DARK]: ReadonlyArray<readonly [ground: string, art?: string]> = [["#ffffff"], [tone("#3b7ff4"), onAccent()], [SECOND, onSecond()], [NIGHT, "#ffffff"]];
+const COLORS = [ON_PAPER, ON_PAPER, FULL, ON_PAPER, DARK, ON_PAPER, FULL, ON_PAPER, BESIDE, ON_PAPER, FULL, ON_PAPER] as const;
+
+function drawApp(stage: Stage, frame: number, index: number, disc: Disc): void {
+  const art = ART[index];
   const { x, y, radius } = disc;
   shade(stage, BLUE_SHADE, disc);
   if (!art) {
     stage.disc(x, y, radius * 1.014, EDGE.color);
-    stage.at(x, y, (radius * 0.994) / PORTRAIT_RADIUS, () => drawBadge(stage, eyes(frame)));
+    stage.at(x, y, (radius * 0.994) / PORTRAIT_RADIUS, () => drawBadge(stage, blinked(frame)));
     return;
   }
-  stage.disc(x, y, radius * (1 + EDGE.outside), EDGE.color);
-  stage.disc(x, y, radius * (1 - EDGE.inside), EDGE.paper);
-  stage.at(x, y, 1, () => drawArt(stage, art, SHARE * radius));
+  const [ground, ink] = COLORS[index];
+  stage.disc(x, y, radius * (1 + EDGE.outside), ink ? ground : EDGE.color);
+  stage.disc(x, y, radius * (1 - EDGE.inside), ground);
+  stage.at(x, y, 1, () => drawArt(stage, art, SHARE * radius, ink));
 }
 
 const TAG = words().background.tag;
@@ -126,7 +132,7 @@ export function draw(stage: Stage, frame: number): void {
   // Nearer things are larger: painted from the smallest to the largest, with the daydream among them.
   const middle: Disc = { x: CX, y: CY, radius: (tracks.at("middle", frame) * DAYDREAM_RADIUS) / 181.6 };
   const depth = (FOCAL / 29.756) * zoom;
-  const layers = discs.map((disc, index) => ({ near: disc.radius, paint: () => drawApp(stage, frame, ART[index], disc) }));
+  const layers = discs.map((disc, index) => ({ near: disc.radius, paint: () => drawApp(stage, frame, index, disc) }));
   layers.push({
     near: depth,
     paint: () => {

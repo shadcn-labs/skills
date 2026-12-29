@@ -1,9 +1,9 @@
-/** The helper's portrait as a sticker that somebody is just placing: a round picture with a tail, inside a square with four handles. */
+/** The logo or the mascot as a sticker that somebody is just placing: a round picture with a tail, inside a square with four handles. */
 import { words } from "../brand/brand.ts";
 import { tone } from "../brand/tone.ts";
 import type { Vec2 } from "../engine/geometry.ts";
 import type { Stage } from "../engine/stage.ts";
-import { drawFace } from "./cards.ts";
+import { drawFront } from "./mascot.ts";
 
 /** From the middle of the square. */
 const CORNERS: readonly Vec2[] = [[-169.5, -161], [177.2, -157], [173, 161], [-174, 156]];
@@ -36,10 +36,8 @@ export function drawPortraitFrame(stage: Stage): void {
   stage.at(PORTRAIT.x, PORTRAIT.y, 1, () => {
     stage.shadow({ dx: 40, dy: 67, blur: 61, alpha: 0.55 }, (path) => path.arc(0, 0, SHADE, 0, Math.PI * 2));
     stage.disc(0, 0, PORTRAIT.radius, "#ffffff");
-    stage.within((path) => path.arc(0, 0, PORTRAIT.picture, 0, Math.PI * 2), () => {
-      stage.disc(0, 0, PORTRAIT.radius, "#f7f5f7");
-      stage.at(7.1, -18.3, 1, () => drawFace(stage, 47.6, 12.6));
-    });
+    stage.disc(0, 0, PORTRAIT.picture, "#f7f5f7");
+    drawFront(stage, PORTRAIT.picture, { x: 7.1, y: -18.3, apart: 47.6, tilt: 12.6 });
     stage.fillPath(TAIL, "#ffffff");
     stage.at(86.8, 20.2, 1, () => {
       for (const side of [-0.45, 0.45]) stage.text(words().cards.tail, side, 8.4, { font: "semibold", size: 24, color: tone("#1236c6"), align: "center" });

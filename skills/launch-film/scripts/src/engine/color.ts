@@ -1,10 +1,10 @@
 /** Red, green and blue of a `#rrggbb` colour, 0 to 255. */
 export const channels = (hex: string): number[] => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 
-/** Straight blend of two `#rrggbb` colours. */
+/** Straight blend of two `#rrggbb` colours. `t` may lie outside 0 to 1: the blend goes on in the same direction, as far as a screen can. */
 export function mixColor(a: string, b: string, t: number): string {
   const [from, to] = [channels(a), channels(b)];
-  return `#${from.map((v, i) => Math.round(v + (to[i] - v) * t).toString(16).padStart(2, "0")).join("")}`;
+  return `#${from.map((v, i) => Math.round(Math.min(255, Math.max(0, v + (to[i] - v) * t))).toString(16).padStart(2, "0")).join("")}`;
 }
 
 /** The colour with an alpha channel, for gradients that fade to nothing. */

@@ -1,7 +1,6 @@
 /** Three agents at work, each with a pointer of its own, over a desk full of windows. The first one clicks, and a sheet unfolds. */
-import { tone } from "../brand/tone.ts";
+import { NIGHT, onAccent, onSecond, SECOND, tone } from "../brand/tone.ts";
 import { words } from "../brand/brand.ts";
-import { onAccent } from "../brand/tone.ts";
 import trackData from "../tracks/agents.json" with { type: "json" };
 import unfolding from "../tracks/unfold.json" with { type: "json" };
 import type { Vec2 } from "../engine/geometry.ts";
@@ -10,7 +9,7 @@ import { Tracks } from "../engine/track.ts";
 import { drawSky } from "../parts/backdrop.ts";
 import { drawSparseDots } from "../parts/dots.ts";
 import { drawSlimPointer, drawSlimTag, slimTagWidth } from "../parts/label.ts";
-import { drawAccentTile, drawGallery, drawMarkTile, drawNote, drawPromise, drawSearch, drawShop } from "../parts/windows.ts";
+import { drawSecondTile, drawGallery, drawMarkTile, drawNote, drawPromise, drawSearch, drawShop } from "../parts/windows.ts";
 
 const tracks = new Tracks(trackData);
 const [CX, CY] = [WIDTH / 2, HEIGHT / 2];
@@ -34,9 +33,9 @@ const [ONE, TWO, THREE] = words().agents.names;
 const THIRD_ENDS = 1759.8;
 
 const AGENTS: readonly Agent[] = [
-  { name: "tag1", text: ONE, color: tone("#4681f6"), ink: onAccent(), pointer: [-8, -38], tag: [-1.8, -1.6], lean: 0, mirrored: false },
-  { name: "tag2", text: TWO, color: "#252525", ink: "#ffffff", pointer: [942.8, 723], tag: [948.2, 758.9], lean: 0, mirrored: false },
-  { name: "tag3", text: THREE, color: tone("#22a9f5"), ink: onAccent(), pointer: [1774, 540.3], tag: [THIRD_ENDS - slimTagWidth(THREE), 577.2], lean: 5.8, mirrored: true },
+  { name: "tag1", text: ONE, color: SECOND, ink: onSecond(), pointer: [-8, -38], tag: [-1.8, -1.6], lean: 0, mirrored: false },
+  { name: "tag2", text: TWO, color: NIGHT, ink: "#ffffff", pointer: [942.8, 723], tag: [948.2, 758.9], lean: 0, mirrored: false },
+  { name: "tag3", text: THREE, color: tone("#3b7ff4"), ink: onAccent(), pointer: [1774, 540.3], tag: [THIRD_ENDS - slimTagWidth(THREE), 577.2], lean: 5.8, mirrored: true },
 ];
 
 /** The click of the first agent makes it smaller, tag and all, round this point near the tip of the pointer. */
@@ -138,7 +137,7 @@ export function draw(stage: Stage, frame: number): void {
       group("front.y", 0, () => drawGallery(stage, read("left.x"), { lines: read("left.lines"), boxes: read("left.boxes") }));
       if (frame >= tracks.start("front.y")) drawSheet(stage, frame);
       group("front.y", read("tile.x"), () => drawMarkTile(stage));
-      group("far.y", read("far.x"), () => drawAccentTile(stage));
+      group("far.y", read("far.x"), () => drawSecondTile(stage));
       for (const agent of AGENTS) drawAgent(stage, frame, agent);
     });
   });

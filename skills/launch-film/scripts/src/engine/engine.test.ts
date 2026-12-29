@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { colorAt } from "./color.ts";
+import { colorAt, mixColor } from "./color.ts";
 import { seeded } from "./random.ts";
 import { hold, sample } from "./track.ts";
 
@@ -18,6 +18,11 @@ test("a colour blends straight from one key to the next", () => {
   assert.equal(colorAt(keys, 0), "#000000");
   assert.equal(colorAt(keys, 15), "#804020");
   assert.equal(colorAt(keys, 99), "#ff8040");
+});
+
+test("a blend that goes on past a colour stays one that can be shown", () => {
+  assert.equal(mixColor("#ffffff", "#c0d8ff", -0.5), "#ffffff");
+  assert.equal(mixColor("#101010", "#0060ff", 2), "#00b0ff");
 });
 
 test("seeded noise repeats", () => {

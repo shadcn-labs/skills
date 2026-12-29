@@ -1,4 +1,5 @@
 /** The arrow lifts the middle of the line out of the line, and a key ring drops into the next one. */
+import { INK } from "../brand/tone.ts";
 import { words } from "../brand/brand.ts";
 import { refit, relay } from "../brand/fit.ts";
 import trackData from "../tracks/break-it-down.json" with { type: "json" };
@@ -33,7 +34,7 @@ const ARROW_SHIFT = LAID.at[1] + HOLD * LAID.widths[1] - FILM_HOLD;
 const DRYING: Drying = { frame: 733.5, step: 1.07, lasts: 25 };
 const MIDDLE_Y = 539;
 
-const PLAIN = { font: "medium", color: "#000000" } as const;
+const PLAIN = { font: "medium", color: INK } as const;
 const FILM_INTO = { text: "into actionable", x: 453.4, y: 559.05, size: 71.78, tracking: 0.0023 } as const;
 const FILM_STEPS = { text: "steps", x: 1214.87, y: 558.98, size: 70.49, tracking: 0.0136 } as const;
 /** The words on both sides keep their distance from the key ring. */

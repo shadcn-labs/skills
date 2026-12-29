@@ -1,4 +1,5 @@
 /** On a train: the goal is typed into a phone, and the first job is there. Two glass rows between fine guide lines. */
+import { nightA } from "../brand/tone.ts";
 import { words } from "../brand/brand.ts";
 import { drawArt } from "../brand/art.ts";
 import { refit } from "../brand/fit.ts";
@@ -12,7 +13,7 @@ const tracks = new Tracks(trackData);
 const END = 730;
 
 const CLIP: Clip = { name: "train", start: 641, length: 36 };
-const SHADE = "rgba(0, 0, 0, 0.56)";
+const SHADE = nightA(0.6);
 
 const WHITE = "#ffffff";
 const LEFT = 579.05;

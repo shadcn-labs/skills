@@ -1,5 +1,5 @@
 /** The last line of the film: it sits in brackets, and a ring of brackets turns behind it. */
-import { tone } from "../brand/tone.ts";
+import { INK, tone } from "../brand/tone.ts";
 import { words } from "../brand/brand.ts";
 import { relay } from "../brand/fit.ts";
 import trackData from "../tracks/control.json" with { type: "json" };
@@ -31,12 +31,12 @@ const LONGER = LAID.film.left - LAID.left;
 
 /** The brackets open from the middle; `share` is how much of that way each one goes. */
 const BRACKETS = [
-  { text: "{", x: 632, share: 1, color: "#000000" },
+  { text: "{", x: 632, share: 1, color: INK },
   { text: "[", x: 652.5, share: 0.77, color: DEEP },
   { text: "(", x: 670, share: 0.52, color: LIGHT },
   { text: ")", x: 1232.5, share: -0.5, color: DEEP },
   { text: "]", x: 1250, share: -0.75, color: LIGHT },
-  { text: "}", x: 1266.5, share: -0.97, color: "#000000" },
+  { text: "}", x: 1266.5, share: -0.97, color: INK },
 ] as const;
 
 /** What stands in each place of the ring, from the left, and since when. A change in the middle of an exposure shows both. */
@@ -69,7 +69,7 @@ function drawSymbol(stage: Stage, place: number, time: number, color?: string): 
   if (!symbol || symbol === " " || !tracks.covers(`${place}.x`, time)) return;
   const { x, y } = tracks.group(String(place), ["x", "y"], time);
   stage.at(x, y, tracks.at("zoom", time) * near(x), () =>
-    stage.text(symbol, 0, HALF, { font: TYPE.font, size: TYPE.size, align: "center", color: color ?? COLORS[symbol] ?? "#000000" }));
+    stage.text(symbol, 0, HALF, { font: TYPE.font, size: TYPE.size, align: "center", color: color ?? COLORS[symbol] ?? INK }));
 }
 
 /** How far a place of the ring moves between two times; a change of symbol counts too, so that both are seen. */
@@ -79,7 +79,7 @@ const travels = (place: number) => (from: number, to: number): number =>
 function drawRing(stage: Stage, frame: number): void {
   const { dx, dy, blur, alpha } = SHADOW;
   stage.layer((on) => on.at(dx, dy, 1, () => {
-    for (let place = 0; place < PLACES; place++) drawSymbol(on, place, frame, "#000000");
+    for (let place = 0; place < PLACES; place++) drawSymbol(on, place, frame, INK);
   }), { blur, alpha });
   for (let place = 0; place < PLACES; place++) {
     filmed(stage, frame, travels(place), (on, time) => drawSymbol(on, place, time), SHOT);
@@ -95,7 +95,7 @@ function drawLine(stage: Stage, frame: number): void {
     on.at(WIDTH / 2, HEIGHT / 2, tracks.at("zoom", time), () => on.at(-WIDTH / 2, -HEIGHT / 2, 1, () => {
       for (const { text, x, share, color } of BRACKETS) on.text(text, x - Math.sign(share) * LONGER + spread * share, BASELINE, { ...TYPE, color });
       for (const { text, x, track } of WORDS) {
-        const word = { ...TYPE, size: SIZE, color: "#000000" };
+        const word = { ...TYPE, size: SIZE, color: INK };
         if (track) on.text(text, x + tracks.at(track, time), BASELINE, word);
         else on.text(text, x, BASELINE + tracks.at("in.y", time), word);
       }

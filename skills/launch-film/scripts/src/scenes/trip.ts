@@ -1,6 +1,6 @@
 /** A line in three pieces, written over a picture of somebody at a laptop, between the four corners of a text box. */
 import { words } from "../brand/brand.ts";
-import { accentOnDark } from "../brand/tone.ts";
+import { accentOnDark, nightA } from "../brand/tone.ts";
 import { relay, remap } from "../brand/fit.ts";
 import trackData from "../tracks/trip.json" with { type: "json" };
 import { mixColor } from "../engine/color.ts";
@@ -20,7 +20,7 @@ const WET = accentOnDark();
 /** The clip is taller than the picture, so that the camera can tilt down over it. At rest its first `above` rows are out of sight. */
 const CLIP: Clip = { name: "trip", start: 1527, length: 38 };
 const TALL = { above: 124, height: HEIGHT + 124 } as const;
-const SHADE = "rgba(0, 0, 0, 0.42)";
+const SHADE = nightA(0.5);
 /** The white of the scene before dissolves over the first frames. */
 const VEIL = { from: 1526, frames: 8, color: "#fcfcfc" } as const;
 

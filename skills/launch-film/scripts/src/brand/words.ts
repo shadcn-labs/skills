@@ -23,7 +23,7 @@ export const WORDS = {
     billboard: "text",
     /** Four bubbles: a question, a yes, a second yes, and a report. */
     chat: ["text", "text", "text", "text"],
-    /** Seven apps round the helper. */
+    /** Seven apps round the logo or the mascot. */
     apps: list("art", 7, 7),
     wonder: { grid: "text", title: "text" },
     working: TWO,

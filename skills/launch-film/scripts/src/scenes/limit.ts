@@ -1,5 +1,5 @@
 /** The glove pulls the upper end of a range to the right, and a number runs up with it. */
-import { tone } from "../brand/tone.ts";
+import { INK as INK_COLOR, tone } from "../brand/tone.ts";
 import { words } from "../brand/brand.ts";
 import { refit } from "../brand/fit.ts";
 import trackData from "../tracks/limit.json" with { type: "json" };
@@ -12,7 +12,7 @@ import { drawGlove } from "../parts/glove.ts";
 
 const tracks = new Tracks(trackData);
 
-const INK = { font: "medium", color: "#000000" } as const;
+const INK = { font: "medium", color: INK_COLOR } as const;
 const { title: HEADING, low: LOW, from: FROM, to: TO, prefix: BEFORE = "", suffix: AFTER = "", chips: CHOICES } = words().limit;
 const FILM_TITLE = { text: "Shopping cart limet set", x: 507.01, y: 236.6, size: 80.18, tracking: 0.0036 } as const;
 const TITLE = { ...FILM_TITLE, text: HEADING, ...refit({ ...INK, size: 0 }, FILM_TITLE, HEADING, { most: 1300 }) };

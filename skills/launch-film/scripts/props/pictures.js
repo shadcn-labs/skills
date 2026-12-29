@@ -2,10 +2,11 @@
 import * as g from "./geo.js";
 import * as m from "./materials.js";
 import { open, lights, camera, pixels, shoot } from "./studio.js";
-import { toy, markLines, bodyOf } from "./character.js";
-import { put, furry, group } from "./things.js";
+import { toy, bodyOf } from "./character.js";
+import { put } from "./things.js";
 import * as props from "./props.js";
 import { icon } from "./icons.js";
+import { logo, tile } from "./logo.js";
 import { over, completeToy } from "./brand.js";
 
 const DEG = Math.PI / 180;
@@ -16,7 +17,7 @@ const colors = (brand) => ({ main: brand.accent, pale: m.lighter(brand.accent, 0
 async function helper(brand, run, lid) {
   const { yaw = 30, across = 2.5, target = [0.15, 0, 1.15], height = 1.9, distance = 9, laptop = {}, pose = {}, wears } = brand.pictures?.helper ?? {};
   await open({ width: 1000, height: 1000, ...run });
-  const spec = { ...brand.helper, wears: [...(wears ?? brand.helper.wears ?? []), { kind: "headphones", ...brand.helper.headphones }] };
+  const spec = { ...brand.helper, wears: [...(wears ?? brand.helper.wears ?? []), ...(brand.helper.headphones ? [{ kind: "headphones", ...brand.helper.headphones }] : [])] };
   const { eyes } = await toy(spec, { pose: { arms: "type", legs: "sit", ...pose }, lid, thin: run.thin });
   await props.laptop({ at: [0.35, -2.25, 0.02], size: 1, ...laptop });
   lights({ at: [0, 0, 1], size: 2.1, rim: 1.1 });
@@ -57,21 +58,25 @@ function flat({ width, height }, across, at, on, distance = 14) {
   return cam;
 }
 
-async function charmCape(brand, run) {
-  const size = { width: 900, height: 1500 }, p = brand.pictures?.cape ?? {};
+/** The mark on a chain; or the mascot, if there is one, as it is. */
+async function charmChain(brand, run) {
+  const size = { width: 900, height: 1500 }, p = brand.pictures?.chain ?? {};
   await open({ ...size, ...run });
-  const spec = over(brand.helper, { wears: undefined, ...p.helper });
-  spec.wears = [...(brand.helper.wears ?? []), { kind: "cape", ...p.cape }];
-  const { body } = await toy(spec, { pose: { arms: "out", ...p.pose }, thin: run.thin });
-  const top = body.top(0, 0).p[2] + (p.lift ?? 0), ringR = p.ring ?? 0.66, count = p.links ?? 5;
-  // From above: the wrapped ring, a chain, a jump ring and a loop of ribbon sewn into the crown.
-  await put("Ribbon", g.sweep([...g.circle(0.075, 24, [0, 0, top + 0.1], [[0, 1, 0], [0, 0, 1]], -0.9, Math.PI + 1.8)], 1, { up: [1, 0, 0], section: [[-0.012, -0.05], [0.012, -0.05], [0.012, 0.05], [-0.012, 0.05]] }), m.satin(p.cape?.color ?? brand.accent));
+  const ringR = p.ring ?? 0.66, count = p.links ?? (brand.helper ? 5 : 8), x = p.x ?? 0;
+  let top;
+  if (brand.helper) top = (await toy(over(brand.helper, p.helper), { pose: { arms: "out", ...p.pose }, thin: run.thin })).body.top(0, 0).p[2] + (p.lift ?? 0);
+  else {
+    const spec = { width: 2.35, ...brand.mark, ...p.mark }, made = await logo(spec, { at: [-x, 0, 0], turn: [0, 0, p.turn ?? -16] });
+    top = made.top(x) + (p.lift ?? 0);
+  }
+  // From above: the wrapped ring, a chain, a jump ring and an eye let into the crown.
+  await put("Eye", g.sweep(g.circle(0.085, 48, [0, 0, top + 0.07], [[0, 1, 0], [0, 0, 1]]), 0.026, { closed: true }), m.metal("#dcdde1", 0.13));
   const jump = top + 0.27;
   await put("Jump ring", g.sweep(g.circle(0.125, 60, [0, 0, jump]), 0.022, { closed: true }), m.metal("#dcdde1", 0.13));
   const chainTop = jump + 0.105 + (0.085 + 2 * 0.062 - 0.04) * (count - 1) + 0.085 + 0.124 - 0.02;
   await props.chain({ top: [0, 0, chainTop], count });
   const ringAt = [0, 0, chainTop + ringR - 0.075];
-  await props.scrunchRing({ at: ringAt, r: ringR, color: p.ringColor ?? p.cape?.color ?? brand.accent, bare: p.bare, thin: run.thin });
+  await props.scrunchRing({ at: ringAt, r: ringR, color: p.ringColor ?? brand.accent, bare: p.bare, thin: run.thin });
   lights({ at: [0, 0, 1.4], size: 2.6 });
   const highest = ringAt[2] + ringR, across = p.across ?? 3.25;
   flat(size, across, [0, 0, highest], [450, p.top ?? 60]);
@@ -79,24 +84,12 @@ async function charmCape(brand, run) {
   return { hang: round(pixels([[0, 0, highest]]))[0], middle: round(pixels([[0, 0, 0.95]]))[0], unit: Math.round(900 / across) };
 }
 
-/** A companion that is an object of the brand with a face on it. Returns the box it takes up. */
-async function thing(brand, { icon: kind, at, scale, turn, box, colors: own, face: f }) {
-  const root = await icon(kind, { ...colors(brand), ...own }, { at, size: scale, turn });
-  if (f) {
-    for (const s of [-1, 1]) await put("Eye", g.bend(g.sphere(f.size, 32), (x, y, z) => [x + (s * f.apart) / 2, y * 0.6 + f.y, z * 1.08 + f.z]), m.beads(f.eye ?? "#0a0809"), { parent: root });
-    const smile = Array.from({ length: 15 }, (_, i) => { const u = (i / 14) * 2 - 1; return [u * f.apart * 0.17, f.y - 0.004, f.z - f.size * 1.1 + 0.022 * (u * u - 1)]; });
-    await put("Smile", g.sweep(smile, 0.0085, { round: true }), m.vinyl(f.color ?? "#0a0809", 0.6), { parent: root });
-    for (const s of [-1, 1]) await put("Blush", g.bend(g.sphere(f.size * 0.9, 24), (x, y, z) => [x * 1.2 + s * f.apart * 0.78, y * 0.12 + f.y + 0.006, z * 0.7 + f.z - f.size * 1.3]), m.vinyl(f.blush ?? "#ff8fae", 0.3), { parent: root });
-  }
-  return box;
-}
-
+/** The app icon in a clear case, on a clasp. */
 async function charmCase(brand, run) {
   const size = { width: 700, height: 1300 }, p = brand.pictures?.case ?? {};
   await open({ ...size, ...run });
-  const mate = brand.companion, spec = mate.body?.shape ? completeToy(mate, brand.accent) : over(brand.helper, mate);
-  const [x0, , x1, topZ] = mate.icon ? await thing(brand, mate) : (await toy(spec, { pose: { arms: "hug", ...p.pose }, thin: run.thin })).body.box, low = p.low ?? (spec.legs === false ? -0.12 : -0.42), wide = (x1 - x0) / 2 + (p.room ?? 0.2), high = topZ + (p.head ?? 0.2), k = p.square ?? 2.7;
-  // The case follows a rounded shape round the toy and grows a tab at the top.
+  const { box: [x0, , x1, topZ] } = await tile(brand.tile, { at: [0, 0, 0.75], turn: [0, 0, p.turn ?? -9] }).then(({ box: [a, b, c, d] }) => ({ box: [a, b + 0.75, c, d + 0.75] })), low = p.low ?? -0.2, wide = (x1 - x0) / 2 + (p.room ?? 0.2), high = topZ + (p.head ?? 0.2), k = p.square ?? 2.7;
+  // The case follows a rounded shape round the tile and grows a tab at the top.
   const [cz, h] = [(high + low) / 2, (high - low) / 2], tab = [0, high + 0.11], line = [];
   for (let i = 0; i < 150; i++) {
     const a = (i / 150) * 2 * Math.PI, c = Math.cos(a), s = Math.sin(a), x = wide * Math.sign(c) * Math.abs(c) ** (2 / k);
@@ -105,7 +98,7 @@ async function charmCase(brand, run) {
     line.push([x, z]);
   }
   line.closed = true;
-  const deep = p.depth ?? (spec.body.depth ?? 1.2) + (p.deep ?? 0.35);
+  const deep = p.depth ?? 0.62;
   await props.acrylic({ lines: [line], depth: deep, tab });
   const s = p.clasp ?? 1.12, jump = tab[1] + 0.1;
   await put("Jump ring", g.sweep(g.circle(0.14, 60, [0, 0, jump], [[0.35, 0.94, 0], [0, 0, 1]]), 0.026, { closed: true }), m.metal("#dcdde1", 0.13));
@@ -168,29 +161,20 @@ async function waving(brand, run) {
   return {};
 }
 
-/** The gadget with its screen square to the camera, held from behind by a big paw of the helper. */
-async function gadgetHeld(brand, run) {
+/** The gadget with its screen square to the camera, on a cord that hangs down from it. */
+async function gadgetAlone(brand, run) {
   const size = { width: 666, height: 957 }, middle = [305, 347], unit = 222;
   await open({ ...size, ...run });
-  const { low, W, H } = await props.gadget({ screen: [1, 242 / 222], color: brand.gadget?.color });
-  const { helper } = brand, tone = brand.gadget?.paw ?? helper.armColor ?? helper.color, y = 0.72;
-  // A mitt: the palm behind the gadget, three fingers round its left side, the thumb round its right side, the arm going down.
-  const bone = (line, r0, r1) => { const path = g.through(line, 6); return (x, yy, z) => { let best = -9; for (let i = 0; i < path.length; i += 1) { const [a, b, c] = path[i], r = r0 + ((r1 - r0) * i) / (path.length - 1), d = r - Math.hypot(x - a, yy - b, z - c); if (d > best) best = d; } return best; }; };
-  const paw = g.melt(0.16, g.ball([0.12, y + 0.18, -0.3], [0.88, 0.42, 0.95]), bone([[0.3, y + 0.25, -0.9], [0.5, y + 0.35, -1.9], [0.72, y + 0.4, -3.1]], 0.62, 0.7),
-    bone([[0.55, y + 0.05, -0.55], [W / 2 + 0.24, y - 0.16, -0.1], [W / 2 + 0.2, 0.12, 0.4]], 0.3, 0.215));
-  const fingers = [0.34, -0.08, -0.48].map((z, i) => bone([[-0.3, y + 0.1, z - 0.12], [-W / 2 - 0.12, y - 0.12, z - 0.02], [-W / 2 - 0.2, 0.12, z + 0.04], [-W / 2 - 0.08, -0.03, z + 0.05]], 0.24, 0.15 - i * 0.006));
-  const field = g.melt(0.07, paw, ...fingers), fabric = { base: "fleece", ...(typeof helper.fabric === "object" && helper.fabric) };
-  const mesh = g.solid(field, { min: [-1.35, -0.4, -3.0], max: [1.6, 1.7, 0.95], cells: 120 });
-  await furry("Paw", mesh, { fabric, scale: 1.05, thin: run.thin, paint: () => [tone, 1] });
-  // The cord hangs in front of the paw, knotted once.
-  const cordColors = brand.gadget?.cord ?? ["#2b2a30", "#4a4852"], front = (z) => { const hit = g.meet(field, [-0.05, -3, z], [0, 1, 0]); return Math.min(0.2, (hit ? hit.p[1] : 0.5) - 0.13); };
+  const { low } = await props.gadget({ screen: [1, 242 / 222], color: brand.gadget?.color });
+  // The cord is knotted once.
+  const cordColors = brand.gadget?.cord ?? ["#2b2a30", "#4a4852"], y = 0.2;
   for (const s of [-1, 1]) {
-    const upper = [low + 0.02, low - 0.3, low - 0.62, low - 0.86].map((z, i) => [s * [0.015, 0.075, 0.06, 0.02][i] - 0.05 * i, i === 0 ? 0.2 : front(z), z]);
-    const lower = [low - 0.9, low - 1.3, low - 1.8, low - 2.4].map((z, i) => [s * [0.03, 0.07, 0.1, 0.14][i] - 0.15 - 0.05 * i, front(Math.max(z, -2.7)), z]);
+    const upper = [low + 0.02, low - 0.3, low - 0.62, low - 0.86].map((z, i) => [s * [0.015, 0.075, 0.06, 0.02][i] - 0.05 * i, y, z]);
+    const lower = [low - 0.9, low - 1.3, low - 1.8, low - 2.4].map((z, i) => [s * [0.03, 0.07, 0.1, 0.14][i] - 0.15 - 0.05 * i, y, z]);
     await props.cord({ line: g.through(upper, 10), radius: 0.03, colors: cordColors });
     await props.cord({ line: g.through(lower, 10), radius: 0.03, colors: cordColors });
   }
-  const knot = low - 0.87, wrap = Array.from({ length: 91 }, (_, i) => { const t = i / 90, a = t * 2 * Math.PI * 3.5; return [-0.15 + 0.065 * Math.cos(a), front(knot) - 0.01 + 0.06 * Math.sin(a), knot + 0.09 - 0.18 * t]; });
+  const knot = low - 0.87, wrap = Array.from({ length: 91 }, (_, i) => { const t = i / 90, a = t * 2 * Math.PI * 3.5; return [-0.15 + 0.065 * Math.cos(a), y - 0.01 + 0.06 * Math.sin(a), knot + 0.09 - 0.18 * t]; });
   await props.cord({ line: wrap, radius: 0.032, colors: cordColors, name: "Knot" });
   lights({ at: [0, 0.3, -0.4], size: 2.2 });
   flat(size, 666 / unit, [0, -0.01, 0], middle, 12);
@@ -210,5 +194,5 @@ async function hedge(brand, run) {
 
 export const PICTURES = {
   helper: (brand, run) => helper(brand, run, 0), "helper-half": (brand, run) => helper(brand, run, 0.5), "helper-closed": (brand, run) => helper(brand, run, 1),
-  face, loop, "charm-cape": charmCape, "charm-case": charmCase, icons, toys, waving, gadget: gadgetHeld, hedge,
+  face, loop, "charm-chain": charmChain, "charm-case": charmCase, icons, toys, waving, gadget: gadgetAlone, hedge,
 };

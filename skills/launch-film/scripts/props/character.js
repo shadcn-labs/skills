@@ -22,9 +22,7 @@ export function bodyOf(spec) {
   } else if (shape === "pixels") {
     const px = height / spec.rows.length, wide = spec.rows[0].length * px;
     const shapeOf = g.outline(g.pixelLines(spec.rows, px, [-wide / 2, 0]), { winding: true, soft: px * (spec.melt ?? 0.3), cells: 170 });
-    const deep = g.pillow(shapeOf, { depth: depth - 2 * px, edge: px * 0.5 });
-    const inner = { at: (x, y) => shapeOf.at(x, y) - px };
-    field = g.melt(px * 0.35, deep, g.pillow(inner, { depth, edge: px * 0.5 }));
+    field = g.pillow(shapeOf, { depth, edge: px * 0.5 });
     box = [-wide / 2, 0, wide / 2, height];
   } else {
     const lines = shape === "mark" ? g.place(markLines(spec.mark), { height, at: [0, height / 2] })

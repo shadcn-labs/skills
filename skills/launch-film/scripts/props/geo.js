@@ -137,14 +137,29 @@ function blur2(field, nx, ny, sigma) {
 
 export const rectLines = (x0, y0, x1, y1) => Object.assign([Object.assign([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], { closed: true })], {});
 
-/** Rows of a pixel picture ("." is empty) as one square per pixel. */
+/** The outline of a pixel picture ("." is empty), traced round all pixels that touch: no line runs between two of them. */
 export function pixelLines(rows, size, [left, bottom]) {
-  const lines = [];
-  rows.forEach((row, j) => [...row].forEach((c, i) => {
-    if (c === "." || c === " ") return;
-    const e = size * 0.002, x = left + i * size - e, y = bottom + (rows.length - 1 - j) * size - e, w = size + 2 * e;
-    lines.push(Object.assign([[x, y], [x + w, y], [x + w, y + w], [x, y + w]], { closed: true }));
+  const full = (i, j) => j >= 0 && j < rows.length && i >= 0 && i < rows[j].length && rows[j][i] !== "." && rows[j][i] !== " ";
+  /** The sides that have a pixel on their right and nothing on their left, by the corner they start from. */
+  const sides = new Map(), side = (a, b) => { const key = a.join(); sides.set(key, [...(sides.get(key) ?? []), b]); };
+  rows.forEach((row, j) => [...row].forEach((_, i) => {
+    if (!full(i, j)) return;
+    if (!full(i, j - 1)) side([i, j], [i + 1, j]);
+    if (!full(i + 1, j)) side([i + 1, j], [i + 1, j + 1]);
+    if (!full(i, j + 1)) side([i + 1, j + 1], [i, j + 1]);
+    if (!full(i - 1, j)) side([i, j + 1], [i, j]);
   }));
+  const lines = [];
+  while (sides.size > 0) {
+    const line = [];
+    for (let at = [...sides.keys()][0].split(",").map(Number); sides.has(at.join());) {
+      const key = at.join(), ways = sides.get(key), next = ways.pop();
+      if (ways.length === 0) sides.delete(key);
+      line.push([left + at[0] * size, bottom + (rows.length - at[1]) * size]);
+      at = next;
+    }
+    lines.push(Object.assign(line, { closed: true }));
+  }
   return lines;
 }
 

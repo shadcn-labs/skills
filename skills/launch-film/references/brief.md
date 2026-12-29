@@ -7,8 +7,16 @@
 | Field | |
 | --- | --- |
 | `name` | As the brand spells it. |
-| `accent` | `#rrggbb`. All the blues of the film move to its hue: sky, dots, shadows, wet ink. |
-| `onAccent` | Text on the accent. White if left out, black on a light accent. |
+| `accent` | `#rrggbb`, the site's primary colour: buttons, bars, sliders, wet ink. |
+| `onAccent` | Text on the accent. White if left out, dark on a light accent. |
+| `theme.paper` | The page: the top of the sky, and plain backgrounds. |
+| `theme.sky` | What the sky deepens to: the strongest large tint of the site. Be bold: a yellow brand has a yellow sky. |
+| `theme.panel` | The coloured half of the two split pictures. |
+| `theme.ink` | Text. |
+| `theme.second` | The colour beside the accent, for tags, a tile and some discs. |
+| `theme.night` | The darkest colour, for note cards and as the shade over footage. |
+| `badge` | The logo as an app icon: `ground`, two colours from top to bottom, and `mark`, one colour for the logo if it does not keep its own. `size` 1.2 suits a wide mark. |
+| `mascot` | `true` only if the brand really has one. Its pictures then stand where the badge would. |
 | `mark.art` | The symbol alone, SVG or PNG, on nothing. |
 | `mark.strokes`, `mark.brush` | SVG paths that a round brush follows to paint the mark in the last scene, in the mark's own units, and how wide the brush is. All strokes together must cover the mark. Left out, a zigzag sweeps across it. |
 | `mark.light` | Two colours from top to bottom, instead of its own. |
@@ -17,11 +25,11 @@
 
 ## art
 
-Names for SVG or PNG files, used by the words below. App logos keep their colours. Icons on the dark bars, the coloured tiles and the labels are painted in one colour, so use solid shapes there.
+Names for SVG or PNG files, used by the words below. App logos keep their colours. Icons on the dark bars, the coloured tiles and discs and the labels are painted in one colour, so use solid shapes there: no logo that is a filled square with the sign on it.
 
 ## keyring
 
-`cape` and `case`: the pixel in `charm-cape.webp` and `charm-case.webp` that hangs from the metal ring.
+`chain` and `case`: the pixel in `charm-chain.webp` and `charm-case.webp` that hangs from the metal ring.
 
 `props` writes this for you.
 

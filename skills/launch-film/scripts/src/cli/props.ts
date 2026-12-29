@@ -1,5 +1,5 @@
 /**
- * Has Baku, a headless Blender, make the pictures of the helper and its world out of the project's `props.json`. The
+ * Has Baku, a headless Blender, make the pictures of the logo or the mascot and its world out of the project's `props.json`. The
  * scenes are built by the scripts in `props/`; this side starts them, and puts the results where the film looks for them.
  */
 import { execFile } from "node:child_process";
@@ -15,11 +15,12 @@ const KIT = fileURLToPath(new URL("../../props/", import.meta.url));
 /** The size of every picture, and how many samples it takes to be clean. */
 const PICTURES = {
   helper: [1000, 1000, 80], "helper-half": [1000, 1000, 80], "helper-closed": [1000, 1000, 80], face: [900, 735, 80], loop: [260, 272, 200],
-  "charm-cape": [900, 1500, 64], "charm-case": [700, 1300, 80], icons: [640, 640, 160], toys: [920, 560, 128], waving: [640, 320, 192],
+  "charm-chain": [900, 1500, 64], "charm-case": [700, 1300, 80], icons: [640, 640, 160], toys: [920, 560, 128], waving: [640, 320, 192],
   gadget: [666, 957, 80], hedge: [1072, 196, 128],
 } as const satisfies Readonly<Record<string, readonly [width: number, height: number, samples: number]>>;
 type Name = keyof typeof PICTURES;
-const NAMES = Object.keys(PICTURES) as Name[];
+/** What only a brand with a mascot needs. */
+const OF_MASCOT: readonly Name[] = ["helper", "helper-half", "helper-closed", "face", "toys", "waving"];
 
 /** What a script measured in its picture. */
 interface Measured {
@@ -87,10 +88,11 @@ async function onlyEyes(open: Canvas, file: string, { eyes = [], radius = 1 }: M
 
 export async function makeProps(project: string, { only, draft }: PropsOptions): Promise<void> {
   const file = join(project, "props.json");
-  if (!existsSync(file)) throw new Error(`${file} is missing; it describes the character`);
+  if (!existsSync(file)) throw new Error(`${file} is missing; it says what the logo or the mascot looks like as a thing`);
+  const brand = JSON.parse(readFileSync(file, "utf8")) as Record<string, unknown>;
+  const NAMES = (Object.keys(PICTURES) as Name[]).filter((name) => brand.helper || !OF_MASCOT.includes(name));
   const unknown = only?.filter((name) => !NAMES.includes(name as Name)) ?? [];
   if (unknown.length > 0) throw new Error(`there is no picture called ${unknown.join(", ")}; there are ${NAMES.join(", ")}`);
-  const brand = JSON.parse(readFileSync(file, "utf8")) as Record<string, unknown>;
   const [pictures, work] = [join(project, draft ? "draft-pictures" : "pictures"), join(project, ".cache/props")];
   for (const folder of [pictures, work]) mkdirSync(folder, { recursive: true });
   const session = `launch-film-${process.pid}`;
@@ -118,11 +120,11 @@ export async function makeProps(project: string, { only, draft }: PropsOptions):
     await run("ba", ["--session", session, "session.shutdown"]).catch(() => {});
   }
   rmSync(work, { recursive: true, force: true });
-  const [cape, inCase] = [hangs.get("charm-cape"), hangs.get("charm-case")];
+  const [chain, inCase] = [hangs.get("charm-chain"), hangs.get("charm-case")];
   const brief = join(project, "brief.json");
-  if (draft || !existsSync(brief) || (!cape && !inCase)) return;
+  if (draft || !existsSync(brief) || (!chain && !inCase)) return;
   const written = JSON.parse(readFileSync(brief, "utf8")) as { keyring?: object };
-  written.keyring = { ...written.keyring, ...(cape && { cape }), ...(inCase && { case: inCase }) };
+  written.keyring = { ...written.keyring, ...(chain && { chain }), ...(inCase && { case: inCase }) };
   writeFileSync(brief, `${JSON.stringify(written, null, 2)}\n`);
   console.log("brief.json now says where the charms hang from");
 }

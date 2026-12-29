@@ -3,8 +3,8 @@ import { brief } from "../brand/brand.ts";
 import { picture } from "../engine/pictures.ts";
 import type { Stage } from "../engine/stage.ts";
 
-const [LOOP, CAPE, CASE] = ["loop.webp", "charm-cape.webp", "charm-case.webp"];
-export const KEYRING = [LOOP, CAPE, CASE] as const;
+const [LOOP, CHAIN, CASE] = ["loop.webp", "charm-chain.webp", "charm-case.webp"];
+export const KEYRING = [LOOP, CHAIN, CASE] as const;
 
 type Pair = readonly [x: number, y: number];
 
@@ -19,7 +19,7 @@ interface Charm {
   readonly degrees: number;
 }
 
-const CAPED: Charm = { file: CAPE, hook: [-1, 12], length: 384, degrees: 13 };
+const CHAINED: Charm = { file: CHAIN, hook: [-1, 12], length: 384, degrees: 13 };
 const CASED: Charm = { file: CASE, hook: [16, 8], length: 372, degrees: -19 };
 
 function hang(stage: Stage, { file, hook, length, degrees }: Charm, [x, y]: Pair, swing: number): void {
@@ -27,10 +27,10 @@ function hang(stage: Stage, { file, hook, length, degrees }: Charm, [x, y]: Pair
   stage.at(...hook, length / (image.height - y), () => stage.ctx.drawImage(image, -x, -y), degrees + swing);
 }
 
-/** From the tip of the arrow; `cape` and `charm` say how far the two have swung, in degrees. */
-export function drawKeyring(stage: Stage, cape: number, charm: number): void {
+/** From the tip of the arrow; `chain` and `charm` say how far the two have swung, in degrees. */
+export function drawKeyring(stage: Stage, chain: number, charm: number): void {
   const { keyring } = brief();
   stage.at(...HELD.at, HELD.scale, () => stage.ctx.drawImage(picture(LOOP), -HELD.middle[0], -HELD.middle[1]));
-  hang(stage, CAPED, keyring.cape, cape);
+  hang(stage, CHAINED, keyring.chain, chain);
   hang(stage, CASED, keyring.case, charm);
 }

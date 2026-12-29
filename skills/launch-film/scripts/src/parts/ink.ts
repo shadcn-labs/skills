@@ -1,12 +1,12 @@
 /** The way words come in all through the film: a clear blue, a little out of focus, that dries to black letter by letter. */
-import { tone } from "../brand/tone.ts";
+import { INK, WET } from "../brand/tone.ts";
 import { mixColor } from "../engine/color.ts";
 import { clamp } from "../engine/ease.ts";
 import type { Stage, TextStyle } from "../engine/stage.ts";
 import { sample, type Keys } from "../engine/track.ts";
 
-export const BLUE = tone("#3b7ff4");
-export const BLACK = "#000000";
+export const BLUE = WET;
+export const BLACK = INK;
 
 /** `wet` runs from 1, blue, to 0, black. */
 export const inkColor = (wet: number): string => mixColor(BLACK, BLUE, clamp(wet));

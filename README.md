@@ -53,7 +53,7 @@ npx skills add https://github.com/shadcn-labs/skills --skill component-wall
 
 ### launch-film
 
-Make a 34-second launch film from a website or brand codebase. It follows [muse-film](https://github.com/AatmanAJ/muse-film) shot for shot, with the brand's own words, colours, plush 3D mascot and footage, and a sound on every cut.
+Make a 34-second launch film from a website or brand codebase. It follows [muse-film](https://github.com/AatmanAJ/muse-film) shot for shot, in the site's own theme and words, with its logo or mascot as real 3D objects, filmed people, and a sound on every cut.
 
 ```bash
 npx skills add https://github.com/shadcn-labs/skills --skill launch-film

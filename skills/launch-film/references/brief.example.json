@@ -2,6 +2,21 @@
   "brand": {
     "name": "Orbit",
     "accent": "#0f9d76",
+    "theme": {
+      "paper": "#f8faf7",
+      "sky": "#bfe8d6",
+      "panel": "#cdeede",
+      "ink": "#0c1f18",
+      "second": "#ff8a4c",
+      "night": "#0b2a20"
+    },
+    "badge": {
+      "ground": [
+        "#17b88b",
+        "#0f9d76"
+      ],
+      "mark": "#ffffff"
+    },
     "mark": {
       "art": "art/mark.svg",
       "strokes": [
@@ -32,7 +47,7 @@
     "bell": "art/bell.svg"
   },
   "keyring": {
-    "cape": [
+    "chain": [
       450,
       60
     ],
