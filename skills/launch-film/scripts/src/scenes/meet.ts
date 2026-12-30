@@ -33,6 +33,11 @@ const wider = (end: "left" | "right", pick: (...values: number[]) => number): nu
   pick(...ROWS.map((row) => row[end])) - pick(...ROWS.map((row) => row.film[end]));
 const CLEAR = [135 + wider("left", Math.min), 409, 755 + wider("right", Math.max), 661] as const;
 
+/** The first word comes in while the picture is still large. A long line would begin outside it, so it grows from a point further to the left. */
+const EDGE = 20;
+const FIRST_ZOOM = tracks.at("zoom", FILM[0].comes);
+const TITLE_PIVOT = Math.min(WIDTH / 2, (Math.min(...ROWS.map((row) => row.left)) * FIRST_ZOOM - EDGE) / (FIRST_ZOOM - 1));
+
 const MASCOT = { x: 1457, y: 540 } as const;
 const SPECK = { x: 1010.4, y: 166.6 } as const;
 const GLOW = { away: 63.5, step: 18, strength: 0.62 } as const;
@@ -148,5 +153,5 @@ export function draw(stage: Stage, frame: number): void {
   });
   const [l, t, r, b] = CLEAR;
   drawPanel(stage, { time: frame - START, row: ROW - left / ROW_HEIGHT, zoom, clear: [l, t + left, r, b + left] });
-  zoomed(() => stage.at(0, left, 1, () => drawTitle(stage, frame)));
+  zoomed(() => stage.at(((TITLE_PIVOT - WIDTH / 2) * (1 - zoom)) / zoom, left, 1, () => drawTitle(stage, frame)));
 }

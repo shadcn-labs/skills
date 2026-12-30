@@ -7,8 +7,11 @@ import { hold } from "../engine/track.ts";
 import { drawMark } from "../parts/mark.ts";
 import poses from "../tracks/logo.json" with { type: "json" };
 
-/** The mark is held for two or three frames, as in an animation at 24 pictures a second: how large it is, and how far the brush has got. */
-const POSES = poses.map(([from, radius, drawn]) => [from, { size: 14.6 * radius, drawn: drawn / 7 }] as const);
+/**
+ * The mark is held for two or three frames, as in an animation at 24 pictures a second: how large it is, and how far the
+ * brush has got. It never goes back: a pose that was measured a hair short of the one before would tear the mark open again.
+ */
+const POSES = poses.map(([from, radius], i) => [from, { size: 14.6 * radius, drawn: Math.max(...poses.slice(0, i + 1).map(([, , drawn]) => drawn)) / 7 }] as const);
 
 /** From top to bottom. */
 const BACKDROP = [tone("#e5f0f5"), tone("#e8f1f5"), tone("#e1ecf6")] as const;
