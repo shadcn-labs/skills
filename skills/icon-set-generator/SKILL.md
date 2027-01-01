@@ -94,8 +94,8 @@ The validator automatically loads `icons/style-spec.json` when it exists. Pass `
 when the specification lives elsewhere. It reports errors for broken rules and warnings for
 measurements that need visual judgment.
 
-Fix every error and run the command again. Inspect every warning in the preview. Fix it or
-record a concrete reason for keeping it.
+Fix every error and run the command again. Build the preview with the Step 7 command and
+inspect every warning in it. Fix it or record a concrete reason for keeping it.
 
 This step is complete when validation exits successfully, reports zero errors, and every
 warning has a recorded disposition.

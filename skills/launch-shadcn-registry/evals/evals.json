@@ -9,6 +9,7 @@
       "expectations": [
         "Collects or asks for the missing required profile fields before generating submissions",
         "Runs validate-registry.sh against https://motionkit.dev/r before preparing any pull request",
+        "If preflight fails, reports the blockers and does not open pull requests or present the entries as ready to submit",
         "Prepares submissions for shadcn-ui/ui, registry.directory, shadcntemplates, birobirobiro/awesome-shadcn-ui, and bytefer/awesome-shadcn-ui",
         "Gives the exact file path, full content to add, and a pull request title and body for each submission",
         "Skips awesome-ai-devtools and free-for-dev with a reason unless the registry has an MCP server or a SaaS free tier",
@@ -24,7 +25,8 @@
       "expectations": [
         "Limits the work to shadcn-ui/ui and registry.directory",
         "Collects or asks for the missing required profile fields",
-        "Runs or specifies preflight validation before preparing the entries",
+        "Runs preflight validation before preparing the entries",
+        "If preflight fails, reports the blockers and does not open pull requests or present the entries as ready to submit",
         "Checks the official directory for an existing @chartblocks scope",
         "Provides a JSON entry and pull request body for each of the two targets",
         "Does not draft awesome-list entries or social posts"
