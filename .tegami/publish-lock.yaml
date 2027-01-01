@@ -1,9 +1,9 @@
 core:changelogs:
-  - content: "---\npackages:\n  shadcn-labs-skills:\n    type: patch\n---\n\n### Versioned releases\n\nThe plugin now gets a new version with every release, so Codex and GitHub Copilot can pick up skill updates.\n"
-    filename: versioned-releases.md
+  - content: "---\npackages:\n  shadcn-labs-skills:\n    type: minor\n---\n\n### Add the launch-film skill\n\nGive it a website, a brand codebase or a brief and it makes a 34-second launch film with sound, in the site's own colours and with its logo as the hero.\n"
+    filename: launch-film.md
     v: 0.0.0
 core:packages:
   - changelogIds:
-      - versioned-releases.md
+      - launch-film.md
     id: plugin:shadcn-labs-skills
     updated: true
