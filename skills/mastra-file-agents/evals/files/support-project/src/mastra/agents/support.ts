@@ -7,7 +7,7 @@ const lookupOrder = createTool({
   id: 'lookup_order',
   description: 'Look up an order by its id',
   inputSchema: z.object({ orderId: z.string() }),
-  execute: async ({ context }) => ({ orderId: context.orderId, status: 'shipped' }),
+  execute: async ({ orderId }) => ({ orderId, status: 'shipped' }),
 })
 
 const supportMemory = new Memory({
@@ -22,8 +22,8 @@ export const supportAgent = new Agent({
   name: 'support',
   description: 'Handles customer support questions.',
   // Dynamic instructions: the tone depends on the caller's tier at runtime.
-  instructions: ({ runtimeContext }) => {
-    const tier = runtimeContext?.get('tier') ?? 'standard'
+  instructions: ({ requestContext }) => {
+    const tier = requestContext?.get('tier') ?? 'standard'
     return `You are a support agent. The customer is on the ${tier} tier. Be empathetic and resolve issues quickly.`
   },
   model: 'openai/gpt-5.5',

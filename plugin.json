@@ -1,0 +1,14 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "shadcn-labs-skills",
+  "version": "0.1.1",
+  "description": "Agent skills from Shadcn Labs for icons, product videos, registries and code migrations.",
+  "author": {
+    "name": "Shadcn Labs",
+    "url": "https://shadcnlabs.com"
+  },
+  "homepage": "https://shadcn-labs.com/skills",
+  "repository": "https://github.com/shadcn-labs/skills",
+  "license": "MIT",
+  "keywords": ["skills", "shadcn", "icons", "video"]
+}

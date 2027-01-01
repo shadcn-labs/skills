@@ -61,8 +61,10 @@ Launch Progress:
 
 阅读 [references/preflight.md](references/preflight.md)，在生成任何 PR 之前运行校验。
 
+将 `SKILL_DIR` 设为本文件所在目录的绝对路径。
+
 ```bash
-bash scripts/validate-registry.sh <registryBaseUrl> [sample-component-name]
+bash "$SKILL_DIR/scripts/validate-registry.sh" <registryBaseUrl> [sample-component-name]
 ```
 
 继续之前修复所有阻断项。常见失败：

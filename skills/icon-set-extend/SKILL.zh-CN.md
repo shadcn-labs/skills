@@ -19,8 +19,10 @@ compatibility: 任何包含既有 .svg 文件目录的项目。随附脚本只�
 
 ### 第 1 步：复原规范
 
+将 `SKILL_DIR` 设为本文件所在目录的绝对路径。
+
 ```bash
-python3 scripts/infer_spec.py path/to/icons/ --write
+python3 "$SKILL_DIR/scripts/infer_spec.py" path/to/icons/ --write
 ```
 
 该命令写出 `style-spec.json` 和 `elements.md`。两个文件都要读。检查网格、绘制模式、描边设置、圆角半径、视觉包络、间隙与共享部件。
@@ -52,7 +54,7 @@ python3 scripts/infer_spec.py path/to/icons/ --write
 把旧图标与指定图标放在一起跑校验。用 `--focus` 限定报告的发现范围：
 
 ```bash
-python3 scripts/validate_icons.py path/to/icons/ \
+python3 "$SKILL_DIR/scripts/validate_icons.py" path/to/icons/ \
   --spec path/to/icons/style-spec.json --focus batch-run,data-lineage,rollback-snapshot
 ```
 

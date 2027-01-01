@@ -1,0 +1,9 @@
+core:changelogs:
+  - content: "---\npackages:\n  shadcn-labs-skills:\n    type: patch\n---\n\n### Versioned releases\n\nThe plugin now gets a new version with every release, so Codex and GitHub Copilot can pick up skill updates.\n"
+    filename: versioned-releases.md
+    v: 0.0.0
+core:packages:
+  - changelogIds:
+      - versioned-releases.md
+    id: plugin:shadcn-labs-skills
+    updated: true

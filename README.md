@@ -29,6 +29,62 @@ Agent skills for [Shadcn Labs](https://shadcnlabs.com). Install with the [skills
 npx skills add shadcn-labs/skills
 ```
 
+This works for OpenCode, Cursor, Windsurf and most other agents. Some agents can also install the skills directly. Pick one route per agent, or you get every skill twice.
+
+### Plugins
+
+Claude Code
+
+```bash
+claude plugin install shadcn-labs-skills --marketplace shadcn-labs/skills
+```
+
+Codex
+
+```bash
+codex plugin marketplace add shadcn-labs/skills
+codex plugin add shadcn-labs-skills@shadcn-labs
+```
+
+GitHub Copilot CLI
+
+```bash
+copilot plugin marketplace add shadcn-labs/skills
+copilot plugin install shadcn-labs-skills@shadcn-labs
+```
+
+Antigravity CLI
+
+```bash
+agy plugin install https://github.com/shadcn-labs/skills
+```
+
+### Other agents
+
+Gemini CLI
+
+```bash
+gemini skills install https://github.com/shadcn-labs/skills.git --path skills
+```
+
+Pi
+
+```bash
+pi install git:github.com/shadcn-labs/skills
+```
+
+Cline
+
+```bash
+cline skill install shadcn-labs/skills
+```
+
+Hermes only reads skills installed globally, so keep the `-g`.
+
+```bash
+npx skills add shadcn-labs/skills -a hermes-agent -g
+```
+
 ## Skill overview
 
 ### launch-shadcn-registry
