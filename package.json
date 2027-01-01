@@ -4,7 +4,7 @@
   "private": true,
   "license": "MIT",
   "scripts": {
-    "validate": "echo \"TODO: skill validation\" && exit 0"
+    "validate": "python3 scripts/sync_icon_validator.py"
   },
-  "packageManager": "npm@10.9.4"
+  "packageManager": "npm@11.18.0"
 }
