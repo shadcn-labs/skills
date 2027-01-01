@@ -40,14 +40,16 @@ explicit assumptions.
 
 ### Step 2: Run the analyzer
 
+Set `SKILL_DIR` to the absolute directory containing this file.
+
 ```bash
-python3 scripts/audit_icons.py path/to/icons/ --report audit.html
+python3 "$SKILL_DIR/scripts/audit_icons.py" path/to/icons/ --report audit.html
 ```
 
 Pass the intended specification when one exists:
 
 ```bash
-python3 scripts/audit_icons.py path/to/icons/ \
+python3 "$SKILL_DIR/scripts/audit_icons.py" path/to/icons/ \
   --spec path/to/style-spec.json --report audit.html
 ```
 
@@ -118,7 +120,7 @@ accounts for every retained or omitted finding from Step 4.
 Run `--fix` only when the user requested repairs or approved the offer:
 
 ```bash
-python3 scripts/audit_icons.py path/to/icons/ --fix
+python3 "$SKILL_DIR/scripts/audit_icons.py" path/to/icons/ --fix
 ```
 
 Repeat the `--spec path/to/style-spec.json` argument from Step 2 when that audit used one.

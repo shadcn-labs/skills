@@ -9,6 +9,8 @@ description: >-
 compatibility: A JavaScript project with @stylexjs/stylex and its compiler plugin configured. See the project setup section in references/stylex-rules.md when StyleX is not configured.
 ---
 
+> 中文版: [SKILL.zh-CN.md](SKILL.zh-CN.md)
+
 # Migrate Tailwind to StyleX
 
 Convert Tailwind utility classes into StyleX styles. Replace `className="..."` strings

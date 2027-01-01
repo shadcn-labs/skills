@@ -24,8 +24,10 @@ a defect. When one icon cannot settle the distinction, match the set and report 
 
 ### Step 1: Recover the specification
 
+Set `SKILL_DIR` to the absolute directory containing this file.
+
 ```bash
-python3 scripts/infer_spec.py path/to/icons/ --write
+python3 "$SKILL_DIR/scripts/infer_spec.py" path/to/icons/ --write
 ```
 
 The command writes `style-spec.json` and `elements.md`. Read both files. Check the grid,
@@ -71,7 +73,7 @@ registry entry exactly.
 Run validation over old and selected icons together. Limit reported findings with `--focus`:
 
 ```bash
-python3 scripts/validate_icons.py path/to/icons/ \
+python3 "$SKILL_DIR/scripts/validate_icons.py" path/to/icons/ \
   --spec path/to/icons/style-spec.json --focus batch-run,data-lineage,rollback-snapshot
 ```
 

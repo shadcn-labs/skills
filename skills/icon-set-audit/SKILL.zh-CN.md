@@ -33,14 +33,16 @@ compatibility: 任何包含 .svg 文件目录的项目。随附脚本只需标�
 
 ### 第 2 步：运行分析器
 
+将 `SKILL_DIR` 设为本文件所在目录的绝对路径。
+
 ```bash
-python3 scripts/audit_icons.py path/to/icons/ --report audit.html
+python3 "$SKILL_DIR/scripts/audit_icons.py" path/to/icons/ --report audit.html
 ```
 
 存在既定规范时传入该规范：
 
 ```bash
-python3 scripts/audit_icons.py path/to/icons/ \
+python3 "$SKILL_DIR/scripts/audit_icons.py" path/to/icons/ \
   --spec path/to/style-spec.json --report audit.html
 ```
 
@@ -100,7 +102,7 @@ python3 scripts/audit_icons.py path/to/icons/ \
 仅当用户请求修复或批准该提议时才运行 `--fix`：
 
 ```bash
-python3 scripts/audit_icons.py path/to/icons/ --fix
+python3 "$SKILL_DIR/scripts/audit_icons.py" path/to/icons/ --fix
 ```
 
 当第 2 步的审计使用了规范时，重复传入 `--spec path/to/style-spec.json` 参数。

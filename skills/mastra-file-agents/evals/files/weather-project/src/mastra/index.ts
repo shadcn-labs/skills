@@ -7,16 +7,16 @@ const getWeather = createTool({
   id: 'get_weather',
   description: 'Get the current weather for a city',
   inputSchema: z.object({ city: z.string() }),
-  execute: async ({ context }) => ({ city: context.city, tempC: 21 }),
+  execute: async ({ city }) => ({ city, tempC: 21 }),
 })
 
 const getForecast = createTool({
   id: 'get_forecast',
   description: 'Get a multi-day forecast for a city',
   inputSchema: z.object({ city: z.string(), days: z.number() }),
-  execute: async ({ context }) => ({
-    city: context.city,
-    days: context.days,
+  execute: async ({ city, days }) => ({
+    city,
+    days,
     highsC: [21, 22, 20],
   }),
 })

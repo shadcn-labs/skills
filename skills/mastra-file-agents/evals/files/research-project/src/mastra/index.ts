@@ -7,7 +7,7 @@ const search = createTool({
   id: 'search',
   description: 'Search the web for a query',
   inputSchema: z.object({ query: z.string() }),
-  execute: async ({ context }) => ({ query: context.query, results: [] }),
+  execute: async ({ query }) => ({ query, results: [] }),
 })
 
 const researcher = new Agent({

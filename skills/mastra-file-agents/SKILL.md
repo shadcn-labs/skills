@@ -117,7 +117,7 @@ export default createTool({
   id: 'get_weather',
   description: 'Get the current weather for a city',
   inputSchema: z.object({ city: z.string() }),
-  execute: async ({ context }) => ({ city: context.city, tempC: 21 }),
+  execute: async ({ city }) => ({ city, tempC: 21 }),
 })
 ```
 
