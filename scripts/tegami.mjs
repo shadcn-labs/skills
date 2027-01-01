@@ -61,6 +61,14 @@ await runCli(
     cwd: root,
     // package.json is private and only holds tooling. The plugin above is what gets released.
     ignore: ["npm:@shadcn-labs/skills"],
-    plugins: [plugin, github({ repo: "shadcn-labs/skills", versionPr: { base: "main" } })],
+    plugins: [
+      plugin,
+      github({
+        repo: "shadcn-labs/skills",
+        versionPr: { base: "main" },
+        // Releases are named after their tag: v1.2.3.
+        release: { create: ({ tag }) => ({ title: tag }) },
+      }),
+    ],
   }),
 );
