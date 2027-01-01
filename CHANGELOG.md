@@ -1,3 +1,9 @@
+## shadcn-labs-skills@0.2.0
+
+### Add the launch-film skill
+
+Give it a website, a brand codebase or a brief and it makes a 34-second launch film with sound, in the site's own colours and with its logo as the hero.
+
 ## shadcn-labs-skills@0.1.1
 
 ### Versioned releases
