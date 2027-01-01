@@ -58,7 +58,8 @@ export function feed(file: string, args: readonly string[]): Feed {
       await Promise.all([over, finished(child.stdin).catch(() => {})]);
     },
     async stop() {
-      child.kill();
+      // ffmpeg puts a polite request off until its next frame, which will not come.
+      child.kill("SIGKILL");
       await over.catch(() => {});
     },
   };
