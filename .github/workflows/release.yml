@@ -1,0 +1,51 @@
+name: Release
+
+# With changelog files in .tegami/, this opens or updates the "Version Packages" pull request.
+# Once that is merged, it creates the git tag and the GitHub release.
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Release
+    if: github.repository == 'shadcn-labs/skills'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run tegami -- ci
+      # Pull requests opened with this token do not start the Validate workflow, so it runs here.
+      # main only accepts signed commits. tegami's commit is unsigned, so this replaces it with the
+      # same commit made through the API, which GitHub signs.
+      - name: Validate and sign the version commit
+        run: |
+          branch=$(git branch --show-current)
+          if [ "$branch" != tegami/version-packages ]; then exit 0; fi
+          npm run validate
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/git/commits" \
+            -f message="$(git log -1 --format=%s)" \
+            -f tree="$(git rev-parse 'HEAD^{tree}')" \
+            -f "parents[]=$(git rev-parse 'HEAD^')" \
+            --jq 'select(.verification.verified) | .sha')
+          if [ -z "$sha" ]; then echo "::error::GitHub did not sign the version commit"; exit 1; fi
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/heads/$branch" -f sha="$sha" -F force=true --silent

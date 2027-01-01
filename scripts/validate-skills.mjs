@@ -190,6 +190,21 @@ function checkPlugin(file, marketplaceFile) {
   if (entry.version !== undefined) fail(marketplaceFile, `"${plugin.name}" must not set \`version\``);
 }
 
+// tegami ignores a changelog file it cannot match to the plugin, so a typo would lose the release note.
+function checkChangelogs(plugin) {
+  for (const file of files) {
+    if (!/^\.tegami\/[^/]+\.md$/.test(file)) continue;
+    const block = read(file).match(/^---\n([\s\S]*?)\n---\n([\s\S]*)/);
+    const packages = block && parseDocument(block[1]).toJS()?.packages;
+    const names = Array.isArray(packages) ? packages : Object.keys(packages ?? {});
+    if (names.length !== 1 || names[0] !== plugin) fail(file, `\`packages\` must list only "${plugin}"`);
+    else if (!/^#{1,3} \S/m.test(block[2])) fail(file, "needs a `###` heading");
+    else if (!Array.isArray(packages) && !["major", "minor", "patch"].includes(packages[plugin])) {
+      fail(file, `"${plugin}" must be major, minor or patch`);
+    }
+  }
+}
+
 // The skills CLI also looks in .agents/skills. It skips vendored skills listed in skills-lock.json.
 function checkInternalSkills() {
   const vendored = parseJson("skills-lock.json")?.skills ?? {};
@@ -247,6 +262,7 @@ checkReadme("README.zh-CN.md");
 checkCodeBlocks("README.md", "README.zh-CN.md");
 checkPlugin("plugin.json", ".claude-plugin/marketplace.json");
 checkInternalSkills();
+checkChangelogs("shadcn-labs-skills");
 checkGroups("skills.sh.json");
 
 if (failures.length > 0) {
