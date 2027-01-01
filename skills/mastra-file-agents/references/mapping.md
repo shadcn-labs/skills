@@ -21,7 +21,7 @@ behavior during a migration.
 
 - Move strings, arrays of strings, and system-message objects into `instructions.md`.
   Omit `instructions` from `config.ts` because `instructions.md` wins over a static value.
-- Keep an instruction function such as `instructions: ({ runtimeContext }) => ...`
+- Keep an instruction function such as `instructions: ({ requestContext }) => ...`
   in `config.ts`. A function cannot be expressed in `instructions.md`, and the function
   takes precedence.
 - If neither an `instructions.md` nor an `instructions` value exists, the build

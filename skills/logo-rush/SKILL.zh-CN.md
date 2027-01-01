@@ -39,14 +39,14 @@ node renderer/render.mjs https://shadcn-labs.com/
     "logo": "assets/mark.png",
     "domain": "orbit.example",
     "color": "#1051c9",
-    "features": ["收集", "整理", "审阅", "分享", "看板", "笔记", "链接", "文件"],
-    "lines": ["团队共享的", "研究空间。"],
-    "description": "把研究链接和笔记放在一起。"
+    "features": ["Collect", "Sort", "Review", "Share", "Boards", "Notes", "Links", "Files"],
+    "lines": ["A shared space", "for your research."],
+    "description": "Keep research links and notes together."
   }
 }
 ```
 
-最多八个短标签，前四个会单独闪现。`brand.lines` 为一至两行简短准确的介绍。`brand.handle` 指定模拟账号名。手机界面只是模拟，并非真实截图或账号证明。中性色标志默认搭配钴蓝色。可用 `brand.inverse` 指定对比色版本，`brand.winter` 和 `brand.cloud` 替换风景图。默认背景根据所提供参考片的冬景与云层调色，`renderer/pulse.m4a` 使用所提供的原始音轨。再分发前请确认授权。顶层 `"audio": false` 静音，或用 `"audio": "assets/sound.wav"` 替换为获准使用的本地音频，自动裁剪或补静音。
+最多八个短标签，前四个会单独闪现。`brand.lines` 为一至两行简短准确的介绍。`brand.handle` 指定模拟账号名。手机界面只是模拟，并非真实截图或账号证明。中性色标志默认搭配钴蓝色。可用 `brand.inverse` 指定对比色版本，`brand.winter` 和 `brand.cloud` 替换风景图。默认的冬景与天空背景以及 `renderer/pulse.m4a` 音轨取自 [manasvi（@manasvitiwarii）的影片](https://x.com/manasvitiwarii/status/2134290337019654242)，成片使用这些默认素材时请注明出处。再分发前请确认授权。顶层 `"audio": false` 静音，或用 `"audio": "assets/sound.wav"` 替换为获准使用的本地音频，自动裁剪或补静音。
 
 ```bash
 node renderer/render.mjs brief.json

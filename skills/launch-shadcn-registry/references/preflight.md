@@ -15,8 +15,10 @@ Custom `registry_url` paths are allowed. For example, registry.directory entries
 
 ## Automated validation
 
+Set `SKILL_DIR` to the absolute directory containing this skill's `SKILL.md`.
+
 ```bash
-bash scripts/validate-registry.sh <registryBaseUrl> [component-name]
+bash "$SKILL_DIR/scripts/validate-registry.sh" <registryBaseUrl> [component-name]
 ```
 
 The script checks:

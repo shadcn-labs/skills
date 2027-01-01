@@ -61,8 +61,10 @@ Launch Progress:
 
 Read [references/preflight.md](references/preflight.md) and run validation before generating any PRs.
 
+Set `SKILL_DIR` to the absolute directory containing this file.
+
 ```bash
-bash scripts/validate-registry.sh <registryBaseUrl> [sample-component-name]
+bash "$SKILL_DIR/scripts/validate-registry.sh" <registryBaseUrl> [sample-component-name]
 ```
 
 Fix all blockers before continuing. Common failures:

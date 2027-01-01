@@ -5,19 +5,44 @@
       "id": 1,
       "prompt": "I just published my shadcn registry at https://motionkit.dev/r. It has three animation component presets. I want to get listed in the official shadcn directory, registry.directory, the awesome lists, and shadcntemplates. I also need social posts. Can you handle the full launch?",
       "expected_output": "Collects the registry profile, runs validate-registry.sh, prepares submissions for all five targets, presents each pull request for approval, and drafts separate posts for Reddit, X, Dev.to, and Hacker News.",
-      "files": []
+      "files": [],
+      "expectations": [
+        "Collects or asks for the missing required profile fields before generating submissions",
+        "Runs validate-registry.sh against https://motionkit.dev/r before preparing any pull request",
+        "Prepares submissions for shadcn-ui/ui, registry.directory, shadcntemplates, birobirobiro/awesome-shadcn-ui, and bytefer/awesome-shadcn-ui",
+        "Gives the exact file path, full content to add, and a pull request title and body for each submission",
+        "Skips awesome-ai-devtools and free-for-dev with a reason unless the registry has an MCP server or a SaaS free tier",
+        "Asks for approval before creating each pull request",
+        "Writes separate drafts for Reddit, X, Dev.to, and Hacker News and leaves posting to the user"
+      ]
     },
     {
       "id": 2,
       "prompt": "Hey, my scope is @chartblocks and the site is https://chartblocks.io. I only want the official shadcn-ui/ui directory and registry.directory. I don't need the awesome lists or social posts. What do I need to prepare?",
       "expected_output": "Confirms the two requested targets, collects the required profile fields, runs preflight validation, and prepares only the official directory and registry.directory entries with pull request bodies.",
-      "files": []
+      "files": [],
+      "expectations": [
+        "Limits the work to shadcn-ui/ui and registry.directory",
+        "Collects or asks for the missing required profile fields",
+        "Runs or specifies preflight validation before preparing the entries",
+        "Checks the official directory for an existing @chartblocks scope",
+        "Provides a JSON entry and pull request body for each of the two targets",
+        "Does not draft awesome-list entries or social posts"
+      ]
     },
     {
       "id": 3,
       "prompt": "My registry @iconhive merged into the official shadcn directory last week. Now I want announcement drafts for Reddit r/shadcn, X, Dev.to, and Hacker News. The registry is at https://iconhive.dev/r.",
       "expected_output": "Skips directory submission work because the registry is already live, collects the missing profile details, reads the social references, and writes a distinct draft for each of the four platforms. The drafts mention that the registry is now listed in the shadcn registry directory.",
-      "files": []
+      "files": [],
+      "expectations": [
+        "Does not prepare or open directory submissions",
+        "Collects or asks for the missing profile details instead of inventing them",
+        "Writes four distinct drafts for Reddit r/shadcn, X, Dev.to, and Hacker News",
+        "States in the drafts that the registry is listed in the official shadcn registry directory",
+        "Includes the install command, homepage, and GitHub link in the drafts, or marks them as missing",
+        "Leaves posting to the user"
+      ]
     }
   ]
 }

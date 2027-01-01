@@ -84,8 +84,10 @@ approved icon exists and every batch has been checked at native size against the
 
 ### Step 6: Validate against the frozen specification
 
+Set `SKILL_DIR` to the absolute directory containing this file.
+
 ```bash
-python3 scripts/validate_icons.py icons/
+python3 "$SKILL_DIR/scripts/validate_icons.py" icons/
 ```
 
 The validator automatically loads `icons/style-spec.json` when it exists. Pass `--spec` only
@@ -101,7 +103,7 @@ warning has a recorded disposition.
 ### Step 7: Build the preview and deliver
 
 ```bash
-python3 scripts/build_preview.py icons/ --out icons/preview.html
+python3 "$SKILL_DIR/scripts/build_preview.py" icons/ --out icons/preview.html
 ```
 
 Inspect every icon at native size and twice native size on light and dark backgrounds. Update
