@@ -107,6 +107,16 @@ npx skills add https://github.com/shadcn-labs/skills --skill component-wall
 
 [![component-wall](https://shieldcn.dev/skills/installs/shadcn-labs/skills/component-wall.svg?variant=branded&size=xs&label=component-wall)](https://skills.sh/shadcn-labs/skills/component-wall)
 
+### launch-film
+
+用网站链接或品牌代码库制作 34 秒的发布短片。逐镜头重现 [muse-film](https://github.com/AatmanAJ/muse-film)，换上网站自己的主题配色和文字，把标志或吉祥物做成真实的 3D 物件，配上实拍素材，每次切换都有音效。
+
+```bash
+npx skills add https://github.com/shadcn-labs/skills --skill launch-film
+```
+
+[![launch-film](https://shieldcn.dev/skills/installs/shadcn-labs/skills/launch-film.svg?variant=branded&size=xs&label=launch-film)](https://skills.sh/shadcn-labs/skills/launch-film)
+
 ### logo-rush
 
 把网站或品牌标志制作成七秒快切短片。界面、手机主页、纹理与故障文字在标志背后快速切换，标志始终居中，最后滑向一侧，与品牌名组合定格。

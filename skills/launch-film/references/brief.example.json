@@ -1,0 +1,320 @@
+{
+  "brand": {
+    "name": "Orbit",
+    "accent": "#0f9d76",
+    "theme": {
+      "paper": "#f8faf7",
+      "sky": "#bfe8d6",
+      "panel": "#cdeede",
+      "ink": "#0c1f18",
+      "second": "#ff8a4c",
+      "night": "#0b2a20"
+    },
+    "badge": {
+      "ground": [
+        "#17b88b",
+        "#0f9d76"
+      ],
+      "mark": "#ffffff"
+    },
+    "mark": {
+      "art": "art/mark.svg",
+      "strokes": [
+        "M4 20C10 4 22 4 28 20",
+        "M8 26L24 26"
+      ],
+      "brush": 7,
+      "size": 1.1
+    },
+    "fonts": {
+      "regular": "fonts/Orbit-Regular.ttf",
+      "medium": "fonts/Orbit-Medium.ttf",
+      "semibold": "fonts/Orbit-SemiBold.ttf"
+    }
+  },
+  "art": {
+    "note": "art/note.svg",
+    "quote": "art/quote.svg",
+    "graph": "art/graph.svg",
+    "folder": "art/folder.svg",
+    "search": "art/search.svg",
+    "people": "art/people.svg",
+    "link": "art/link.svg",
+    "pdf": "art/pdf.svg",
+    "chat": "art/chat.svg",
+    "calendar": "art/calendar.svg",
+    "star": "art/star.svg",
+    "bell": "art/bell.svg"
+  },
+  "keyring": {
+    "chain": [
+      450,
+      60
+    ],
+    "case": [
+      276,
+      24
+    ]
+  },
+  "daydream": {
+    "wall": [
+      [
+        75,
+        -192
+      ],
+      [
+        91,
+        -86
+      ],
+      [
+        113,
+        -33
+      ],
+      [
+        97,
+        26
+      ],
+      [
+        90,
+        91
+      ],
+      [
+        200,
+        91
+      ],
+      [
+        200,
+        -192
+      ]
+    ]
+  },
+  "words": {
+    "introducing": {
+      "first": "Introducing",
+      "name": [
+        "Or",
+        "bit"
+      ]
+    },
+    "cards": {
+      "organizing": "Sorting your sources...",
+      "billboard": "Every source, one place",
+      "chat": [
+        "You saved 14 papers. Want me to find the thread?",
+        "Yes, that sounds great!",
+        "Yes please!",
+        "I grouped them by claim and marked two that disagree."
+      ],
+      "apps": [
+        "pdf",
+        "link",
+        "quote",
+        "graph",
+        "folder",
+        "chat",
+        "star"
+      ],
+      "wonder": {
+        "grid": "SOURCE",
+        "title": "Orbit Research"
+      },
+      "working": [
+        "Orbit",
+        "is reading"
+      ],
+      "tail": "OR"
+    },
+    "doMore": [
+      "Read",
+      "less,",
+      "and",
+      "understand",
+      "more"
+    ],
+    "meet": {
+      "rows": [
+        [
+          "Meet",
+          "Orbit"
+        ],
+        [
+          "your",
+          "reader"
+        ]
+      ],
+      "email": {
+        "label": {
+          "art": "quote",
+          "text": "Quotes"
+        },
+        "note": [
+          "with the page they came from.",
+          "Every quote keeps its source, its page",
+          "and its date, so you can always",
+          "go back and check it."
+        ]
+      },
+      "shopping": {
+        "label": {
+          "art": "graph",
+          "text": "Claims"
+        },
+        "note": [
+          "Papers that say the same thing",
+          "are grouped together.",
+          "Papers that disagree",
+          "are shown side by side.",
+          "You decide who is right."
+        ]
+      }
+    },
+    "connections": {
+      "rows": [
+        [
+          "Your",
+          "sources"
+        ],
+        [
+          "all in",
+          "one place"
+        ]
+      ],
+      "heading": "Sources",
+      "tiles": [
+        "pdf",
+        "link",
+        "quote",
+        "graph",
+        "folder",
+        "chat"
+      ],
+      "more": [
+        "8",
+        "more"
+      ]
+    },
+    "orbit": {
+      "discs": [
+        "search",
+        "quote",
+        "graph"
+      ],
+      "working": "Reading 14 papers",
+      "ask": "Find the thread!",
+      "answer": "Yeah, here it is"
+    },
+    "done": [
+      "Get",
+      "it",
+      "read."
+    ],
+    "train": {
+      "goal": "Compare these two",
+      "job": {
+        "art": "pdf",
+        "text": "Two papers"
+      }
+    },
+    "breakDown": {
+      "line": [
+        "Orbit",
+        "takes it",
+        "apart"
+      ],
+      "into": "into single",
+      "steps": "claims"
+    },
+    "agents": {
+      "names": [
+        "Reader",
+        "Checker",
+        "Writer"
+      ],
+      "promise": "Research you can check",
+      "note": "note",
+      "tile": "search"
+    },
+    "work": {
+      "word": "Read",
+      "line": "Read across all",
+      "prompt": "Read across all sources",
+      "tiles": [
+        "pdf",
+        "link",
+        "quote",
+        "graph",
+        "folder",
+        "chat"
+      ]
+    },
+    "browse": "Browse the notes",
+    "manage": {
+      "title": [
+        "Follow",
+        "every"
+      ],
+      "art": "link",
+      "rest": [
+        "claim",
+        "to its",
+        "source"
+      ]
+    },
+    "organizing": "From a question",
+    "schedule": {
+      "title": "What do you want to know?",
+      "choices": [
+        "Who agrees",
+        "What changed",
+        "What is new",
+        "Who funds it"
+      ]
+    },
+    "limit": {
+      "title": "How far back to look",
+      "low": "1 year",
+      "from": 2,
+      "to": 25,
+      "suffix": " years",
+      "chips": [
+        "Journals",
+        "Preprints",
+        "Books"
+      ]
+    },
+    "trip": {
+      "line": [
+        "writing",
+        "your next",
+        "paper"
+      ],
+      "label": "Outline"
+    },
+    "background": {
+      "discs": [
+        "pdf",
+        "link",
+        "quote",
+        "graph",
+        "folder",
+        "chat",
+        "star",
+        "calendar",
+        "people",
+        "bell",
+        "search"
+      ],
+      "tag": "Orbit reads while you rest"
+    },
+    "safeguard": [
+      "every",
+      "claim",
+      "sourced"
+    ],
+    "control": [
+      "You have",
+      "the",
+      "last word"
+    ]
+  }
+}
