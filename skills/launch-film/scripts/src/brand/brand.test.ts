@@ -35,12 +35,16 @@ test("an SVG is painted as its attributes, classes and styles say", async () => 
     mark: square('fill="#ff0000"'),
     styled: square('fill="#ff0000" style="fill:#00ff00"'),
     classed: square('class="a"', "<style>.a,.b{fill:#0000ff}</style>"),
+    oval: '<svg viewBox="0 0 10 10"><ellipse cx="5" cy="5" rx="9" ry="8" fill="#ffff00"/></svg>',
+    thick: '<svg viewBox="0 0 10 10"><style>.a{fill:none;stroke:#00ffff;stroke-width:10px}</style><path class="a" d="M0 5H10"/></svg>',
+    hidden: square('fill="#ff0000"', '<rect width="10" height="10" fill="#ffffff"/>').replace("/></svg>", ' display="none"/></svg>'),
+    faint: square('fill="#000000" fill-opacity="0.2"', '<rect width="10" height="10" fill="#ffffff"/>'),
     unboxed: '<svg width="20" height="20"><defs><mask id="m"><rect width="20" height="20" fill="#fff"/></mask></defs><rect width="20" height="20" fill="#ff00ff" mask="url(#m)"/></svg>',
   }), folder);
   await loadArt();
   const canvas = createCanvas(40, 40);
   const stage = new Stage(canvas.getContext("2d") as unknown as CanvasRenderingContext2D);
-  for (const [name, color] of Object.entries({ mark: [255, 0, 0], styled: [0, 255, 0], classed: [0, 0, 255], unboxed: [255, 0, 255] })) {
+  for (const [name, color] of Object.entries({ mark: [255, 0, 0], styled: [0, 255, 0], classed: [0, 0, 255], oval: [255, 255, 0], thick: [0, 255, 255], hidden: [255, 255, 255], faint: [204, 204, 204], unboxed: [255, 0, 255] })) {
     stage.at(20, 20, 1, () => art(name).draw(stage, 40));
     for (const [x, y] of [[4, 4], [35, 35]]) assert.deepEqual([...canvas.getContext("2d").getImageData(x, y, 1, 1).data].slice(0, 3), color, `${name} at ${x}, ${y}`);
   }

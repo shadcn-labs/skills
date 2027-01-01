@@ -10,10 +10,12 @@ import { extractFrames } from "../media/index.ts";
 
 /** Expands arguments such as `12 100:130 200:260:4` into frame numbers; ranges exclude the end. */
 export function parseFrames(args: readonly string[]): number[] {
+  if (args.length === 0) throw new Error("which frames? Name some, such as 120 300:360:10");
   return args.flatMap((arg) => {
     const [from, to, step = 1] = arg.split(":").map(Number);
     if (![from, to ?? from, step].every(Number.isInteger) || step < 1) throw new Error(`"${arg}" is not a frame, nor a range such as 100:200:10`);
     if (to === undefined) return [from];
+    if (to <= from) throw new Error(`"${arg}" holds no frames: a range goes from a lower number to a higher one`);
     return Array.from({ length: Math.ceil((to - from) / step) }, (_, i) => from + i * step);
   });
 }

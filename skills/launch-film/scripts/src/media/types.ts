@@ -18,6 +18,8 @@ export interface Encoder {
   write(rgba: Uint8Array): Promise<void>;
   /** Closes the file. Rejects, and leaves no file, if anything went wrong or a frame is missing. */
   finish(): Promise<void>;
+  /** Stops before the end and leaves nothing behind. */
+  abandon(): Promise<void>;
 }
 
 export interface Probe {

@@ -125,6 +125,10 @@ export function openEncoder(file: string, options: VideoOptions): Encoder {
         clear();
       }
     },
+    abandon: async () => {
+      await program.stop();
+      clear();
+    },
   };
 }
 

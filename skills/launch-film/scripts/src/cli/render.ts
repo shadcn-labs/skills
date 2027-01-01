@@ -30,8 +30,10 @@ export async function render({ project, scale, out, from, to, quality, workers: 
   const idle: Worker[] = [];
   let next = from;
   let written = from;
-  /** Settles `turn` whenever a frame arrives, or a worker fails. */
+  /** Settles whenever a frame arrives, or a worker fails. */
   let turn = Promise.withResolvers<void>();
+  /** Kept apart from `turn`, which a frame may have settled already when a worker fails. */
+  let failure: unknown;
 
   const assign = (): void => {
     while (idle.length > 0 && next < to && next < written + ahead) idle.pop()!.postMessage(next++);
@@ -44,13 +46,17 @@ export async function render({ project, scale, out, from, to, quality, workers: 
       assign();
       turn.resolve();
     });
-    worker.on("error", (error) => turn.reject(error));
+    worker.on("error", (error) => {
+      failure ??= error;
+      turn.resolve();
+    });
     return worker;
   });
   idle.push(...workers);
   assign();
   try {
     while (written < to) {
+      if (failure) throw failure;
       const pixels = painted.get(written);
       if (!pixels) {
         await turn.promise;
@@ -64,6 +70,9 @@ export async function render({ project, scale, out, from, to, quality, workers: 
       assign();
     }
     await encoder.finish();
+  } catch (error) {
+    await encoder.abandon();
+    throw error;
   } finally {
     await Promise.all(workers.map((worker) => worker.terminate()));
   }

@@ -33,6 +33,8 @@ export interface Feed {
   write(bytes: Uint8Array): Promise<void>;
   /** Closes stdin and waits for a clean exit. */
   end(): Promise<void>;
+  /** Stops the program and waits until it is gone. */
+  stop(): Promise<void>;
 }
 
 /** A program that is fed on stdin, no faster than it reads. */
@@ -54,6 +56,10 @@ export function feed(file: string, args: readonly string[]): Feed {
     async end() {
       child.stdin.end();
       await Promise.all([over, finished(child.stdin).catch(() => {})]);
+    },
+    async stop() {
+      child.kill();
+      await over.catch(() => {});
     },
   };
 }

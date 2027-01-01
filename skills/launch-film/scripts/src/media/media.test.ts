@@ -170,6 +170,14 @@ test("all frames, cut out by a matte", async () => {
   assert.ok(pixel(5.5 / BITS, 0.75)[0] < 128, "bit 5 of frame 12 is black");
 });
 
+test("an encode that is given up leaves nothing behind", async () => {
+  const before = readdirSync(folder);
+  const encoder = openEncoder(at("given-up.mp4"), { width: WIDTH, height: HEIGHT, fps: FPS, quality: "best" });
+  await encoder.write(frame(0));
+  await encoder.abandon();
+  assert.deepEqual(readdirSync(folder), before);
+});
+
 test("a cut stream, a wrong frame and a cut file all throw and leave nothing behind", async () => {
   const cut = (backend() === "native" ? native : ffmpeg).encoder(at("cut.mp4"), {
     width: WIDTH, height: HEIGHT, fps: FPS, quality: "best",

@@ -50,6 +50,10 @@ const OUTLINES: Readonly<Record<string, (a: Style) => string>> = {
     const [x, y, r] = [a.cx ?? 0, a.cy ?? 0, a.r].map(Number);
     return `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
   },
+  ellipse: (a) => {
+    const [x, y, rx, ry] = [a.cx ?? 0, a.cy ?? 0, a.rx ?? a.ry, a.ry ?? a.rx].map(Number);
+    return `M${x - rx} ${y}a${rx} ${ry} 0 1 0 ${2 * rx} 0a${rx} ${ry} 0 1 0 ${-2 * rx} 0Z`;
+  },
   line: (a) => `M${a.x1 ?? 0} ${a.y1 ?? 0}L${a.x2 ?? 0} ${a.y2 ?? 0}`,
   polyline: (a) => `M${numbers(a.points).join(" ")}`,
   polygon: (a) => `M${numbers(a.points).join(" ")}Z`,
@@ -149,7 +153,8 @@ function drawing(xml: string): Art {
               ctx.fill(path, (style["fill-rule"] as CanvasFillRule) ?? "nonzero");
             }
             if (style.stroke && style.stroke !== "none") {
-              ctx.lineWidth = Number(style["stroke-width"] ?? 1);
+              // Style sheets write it with a unit: 2px.
+              ctx.lineWidth = parseFloat(style["stroke-width"] ?? "1");
               ctx.lineCap = (style["stroke-linecap"] as CanvasLineCap) ?? "butt";
               ctx.lineJoin = (style["stroke-linejoin"] as CanvasLineJoin) ?? "miter";
               ctx.strokeStyle = only ?? paint(ctx, style.stroke);
@@ -189,7 +194,17 @@ function pictured(image: Image | Canvas): Art {
   };
 }
 
-const NEEDS_A_PICTURE = /<(?:mask|filter|clipPath|image|text|use|pattern|foreignObject|radialGradient)\b/i;
+const NEEDS_A_PICTURE = new RegExp(
+  [
+    String.raw`<(?:mask|filter|clipPath|image|text|use|pattern|foreignObject|radialGradient)\b`,
+    // What a drawing here would paint solid, whole or at all.
+    String.raw`(?:fill|stroke|stop)-opacity\s*[:=]\s*["']?\s*(?!1(?:\.0*)?\s*["';}])`,
+    String.raw`stroke-dasharray\s*[:=]\s*["']?\s*(?!none)`,
+    String.raw`display\s*[:=]\s*["']?\s*none`,
+    String.raw`visibility\s*[:=]\s*["']?\s*hidden`,
+  ].join("|"),
+  "i",
+);
 
 async function load(file: string): Promise<Art> {
   const bytes = readFileSync(resolve(projectRoot(), file));
