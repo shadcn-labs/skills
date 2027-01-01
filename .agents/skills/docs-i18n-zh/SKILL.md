@@ -1,6 +1,8 @@
 ---
 name: docs-i18n-zh
 description: Translate skills/*/SKILL.md and the root README.md into Simplified Chinese (zh-CN), mirroring the English source structure.
+metadata:
+  internal: true
 ---
 
 # docs-i18n-zh

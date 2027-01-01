@@ -11,6 +11,20 @@ process.chdir(fileURLToPath(new URL("..", import.meta.url)));
 
 const REPO = "https://github.com/shadcn-labs/skills";
 const FENCE = /^```[\s\S]*?^```/gm;
+const PLUGIN_SCHEMA = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json";
+// The 1.0.0 schema allows no other top-level keys.
+const PLUGIN_KEYS = [
+  "$schema",
+  "name",
+  "version",
+  "description",
+  "author",
+  "homepage",
+  "repository",
+  "license",
+  "keywords",
+  "extensions",
+];
 
 const failures = [];
 const fail = (file, message) => failures.push(`${file}: ${message}`);
@@ -59,13 +73,17 @@ function checkTranslation(source, translation) {
 
   const levels = (text) => (text.replace(FENCE, "").match(/^#+(?= )/gm) ?? []).join(" ");
   if (levels(en) !== levels(zh)) fail(translation, "headings do not match the structure of SKILL.md");
+  checkCodeBlocks(source, translation);
+}
 
-  const [enBlocks, zhBlocks] = [en.match(FENCE) ?? [], zh.match(FENCE) ?? []];
+function checkCodeBlocks(source, translation) {
+  const [enBlocks, zhBlocks] = [source, translation].map((file) => read(file).match(FENCE) ?? []);
+  const name = basename(source);
   if (enBlocks.length !== zhBlocks.length) {
-    fail(translation, `has ${zhBlocks.length} code blocks, SKILL.md has ${enBlocks.length}`);
+    fail(translation, `has ${zhBlocks.length} code blocks, ${name} has ${enBlocks.length}`);
   } else {
     const index = enBlocks.findIndex((block, i) => block !== zhBlocks[i]);
-    if (index !== -1) fail(translation, `code block ${index + 1} differs from SKILL.md`);
+    if (index !== -1) fail(translation, `code block ${index + 1} differs from ${name}`);
   }
 }
 
@@ -115,7 +133,9 @@ function checkScriptPaths(file, skill) {
 
 function checkReadme(file) {
   const sections = new Map();
-  for (const section of read(file).split(/^(?=##+ )/m)) {
+  // Skill sections sit under the second `##` heading, after the install guide.
+  const overview = read(file).split(/^(?=## )/m)[2] ?? "";
+  for (const section of overview.split(/^(?=### )/m)) {
     const name = section.match(/^### (.+)/)?.[1].trim();
     if (!name) continue;
     if (sections.has(name)) fail(file, `more than one "${name}" section`);
@@ -152,6 +172,37 @@ function checkGroups(file) {
   }
 }
 
+function checkPlugin(file, marketplaceFile) {
+  const plugin = parseJson(file);
+  const marketplace = parseJson(marketplaceFile);
+  const version = parseJson("package.json")?.version;
+  if (!plugin || !marketplace) return;
+
+  if (plugin.$schema !== PLUGIN_SCHEMA) fail(file, `\`$schema\` must be ${PLUGIN_SCHEMA}`);
+  for (const key of Object.keys(plugin)) {
+    if (!PLUGIN_KEYS.includes(key)) fail(file, `\`${key}\` is not in the Agent Plugins schema`);
+  }
+  if (plugin.version !== version) fail(file, `\`version\` is ${plugin.version}, package.json has ${version}`);
+
+  const entry = marketplace.plugins?.find((item) => item.name === plugin.name);
+  if (!entry) return fail(marketplaceFile, `no entry for the "${plugin.name}" plugin`);
+  if (entry.source !== "./") fail(marketplaceFile, `"${plugin.name}" \`source\` must be "./"`);
+  if (entry.version !== undefined) fail(marketplaceFile, `"${plugin.name}" must not set \`version\``);
+}
+
+// The skills CLI also looks in .agents/skills. It skips vendored skills listed in skills-lock.json.
+function checkInternalSkills() {
+  const vendored = parseJson("skills-lock.json")?.skills ?? {};
+  for (const file of files) {
+    const name = file.match(/^\.agents\/skills\/([^/]+)\/SKILL\.md$/)?.[1];
+    if (!name || Object.hasOwn(vendored, name)) continue;
+    const block = read(file).match(/^---\n([\s\S]*?)\n---(?:\n|$)/)?.[1] ?? "";
+    if (parseDocument(block).toJS()?.metadata?.internal !== true) {
+      fail(file, "needs `metadata.internal: true`, or the skills CLI installs it for users");
+    }
+  }
+}
+
 for (const skill of skills) {
   const source = `skills/${skill}/SKILL.md`;
   const translation = `skills/${skill}/SKILL.zh-CN.md`;
@@ -185,7 +236,7 @@ for (const file of files) {
     (inSkill || !file.includes("/")) &&
     !/^tsconfig.*\.json$/.test(basename(file)) &&
     rest.join("/") !== "evals/evals.json" &&
-    file !== "skills.sh.json"
+    !["skills.sh.json", "skills-lock.json", "plugin.json", "package.json"].includes(file)
   ) {
     parseJson(file);
   }
@@ -193,6 +244,9 @@ for (const file of files) {
 
 checkReadme("README.md");
 checkReadme("README.zh-CN.md");
+checkCodeBlocks("README.md", "README.zh-CN.md");
+checkPlugin("plugin.json", ".claude-plugin/marketplace.json");
+checkInternalSkills();
 checkGroups("skills.sh.json");
 
 if (failures.length > 0) {
