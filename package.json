@@ -4,9 +4,11 @@
   "private": true,
   "license": "MIT",
   "scripts": {
+    "tegami": "node scripts/tegami.mjs",
     "validate": "python3 scripts/sync_icon_validator.py && node scripts/validate-skills.mjs"
   },
   "devDependencies": {
+    "tegami": "^1.7.0",
     "yaml": "^2.9.1"
   },
   "packageManager": "npm@11.18.0"
