@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { WorkspacePackage, tegami } from "tegami";
 import { runCli } from "tegami/cli";
+import { simpleGenerator } from "tegami/generators/simple";
 import { GitTagPublishTask } from "tegami/plugins/git";
 import { github } from "tegami/plugins/github";
 
@@ -56,9 +57,18 @@ const plugin = {
   },
 };
 
+// The usual changelog entry, headed by the version alone: v1.2.3.
+const generator = {
+  async generate(options) {
+    const entry = await simpleGenerator().generate.call(this, options);
+    return entry.replace(/^## .*/, `## v${options.pkg.version}`);
+  },
+};
+
 await runCli(
   tegami({
     cwd: root,
+    generator,
     // package.json is private and only holds tooling. The plugin above is what gets released.
     ignore: ["npm:@shadcn-labs/skills"],
     plugins: [
