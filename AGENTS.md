@@ -9,7 +9,7 @@ Each skill lives in its own folder under `skills/`:
 ```
 skills/<skill-name>/
   SKILL.md          # required — the skill itself
-  SKILL.zh-CN.md    # Simplified Chinese translation, same structure
+  SKILL.zh-CN.md    # required — Simplified Chinese translation, same structure
   references/       # optional — long-form detail the SKILL.md links out to
   scripts/          # optional — runnable helper scripts
   templates/        # optional — JSON templates and schemas
@@ -43,6 +43,9 @@ English is the source of truth. When `SKILL.md` or `README.md` changes, update i
 
 ## Validation
 
+Run `npm ci` once, then `npm run validate` before committing. CI runs the same command on every pull request. It checks frontmatter, translations, evals, JSON, relative links, bundled script paths, the README sections, and the `skills.sh.json` groups.
+
 - `skills/icon-set-generator/scripts/validate_icons.py` is the source of truth for the copy in `skills/icon-set-extend/scripts/`. After editing it, run `python3 scripts/sync_icon_validator.py --write`; run without flags to check for drift.
-- Any JSON a skill ships (`templates/`, `evals/` schemas) must parse — run it through a JSON parser before committing.
-- Every relative link must resolve, whether it sits in `SKILL.md` or in a file under `references/`, and each link is resolved from the file that contains it — re-check them after moving files.
+- Code blocks in `SKILL.zh-CN.md` must match `SKILL.md` exactly, including example values.
+- Relative links resolve from the file that contains them.
+- The validator cannot tell whether a translation still says the same thing. Re-read it when the English changes.
