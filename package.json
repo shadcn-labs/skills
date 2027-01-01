@@ -1,0 +1,10 @@
+{
+  "name": "@shadcn-labs/skills",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "validate": "python3 scripts/sync_icon_validator.py"
+  },
+  "packageManager": "npm@11.18.0"
+}
