@@ -39,7 +39,7 @@ Add every new skill to a group in `skills.sh.json`.
 
 ## Translations
 
-English is the source of truth. When `SKILL.md` or `README.md` changes, update its `zh-CN` counterpart by following `.agents/skills/docs-i18n-zh/SKILL.md`.
+English is the source of truth. When `SKILL.md` or `README.md` changes, update its `zh-CN` counterpart by following `.agents/skills/docs-i18n-zh/SKILL.md`. In skill files, the language cross-link goes directly after the frontmatter, never before it.
 
 ## Validation
 
