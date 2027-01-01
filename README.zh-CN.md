@@ -29,6 +29,62 @@
 npx skills add shadcn-labs/skills
 ```
 
+此方式适用于 OpenCode、Cursor、Windsurf 及大多数其他 agent。部分 agent 也可以直接安装。每个 agent 只选一种方式，否则每个 skill 都会出现两次。
+
+### 插件
+
+Claude Code
+
+```bash
+claude plugin install shadcn-labs-skills --marketplace shadcn-labs/skills
+```
+
+Codex
+
+```bash
+codex plugin marketplace add shadcn-labs/skills
+codex plugin add shadcn-labs-skills@shadcn-labs
+```
+
+GitHub Copilot CLI
+
+```bash
+copilot plugin marketplace add shadcn-labs/skills
+copilot plugin install shadcn-labs-skills@shadcn-labs
+```
+
+Antigravity CLI
+
+```bash
+agy plugin install https://github.com/shadcn-labs/skills
+```
+
+### 其他 agent
+
+Gemini CLI
+
+```bash
+gemini skills install https://github.com/shadcn-labs/skills.git --path skills
+```
+
+Pi
+
+```bash
+pi install git:github.com/shadcn-labs/skills
+```
+
+Cline
+
+```bash
+cline skill install shadcn-labs/skills
+```
+
+Hermes 只读取全局安装的 skills，因此请保留 `-g`。
+
+```bash
+npx skills add shadcn-labs/skills -a hermes-agent -g
+```
+
 ## Skills 概览
 
 ### launch-shadcn-registry

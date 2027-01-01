@@ -16,9 +16,16 @@ skills/<skill-name>/
   evals/            # optional — eval cases
 ```
 
-Outside `skills/`, the repo root holds the READMEs, the manifests (`skills-lock.json`, `skills.sh.json`), and `scripts/` for repo tooling.
+Outside `skills/`, the repo root holds the READMEs, the manifests (`plugin.json`, `.claude-plugin/marketplace.json`, `skills-lock.json`, `skills.sh.json`), and `scripts/` for repo tooling.
 
-`.agents/skills/` holds internal skills for working on this repo. Never list them in the READMEs or `skills.sh.json`.
+`.agents/skills/` holds internal skills for working on this repo. Never list them in the READMEs or `skills.sh.json`. Set `metadata.internal: true` on the ones we write, or the skills CLI installs them for users.
+
+## Plugin
+
+The repo root is one plugin that ships every skill in `skills/`, so new skills need no manifest change.
+
+- `plugin.json` follows the [Agent Plugins](https://agent-plugins.org) 1.0.0 schema. Codex, Copilot, Antigravity and Devin read it. Keep its `version` equal to the one in `package.json`.
+- `.claude-plugin/marketplace.json` lets people install the plugin by repo name. Claude Code needs it because it does not read the root `plugin.json`. Leave `version` out of it, so Claude Code treats each commit as a new version.
 
 ## Skill conventions
 
@@ -43,7 +50,7 @@ English is the source of truth. When `SKILL.md` or `README.md` changes, update i
 
 ## Validation
 
-Run `npm ci` once, then `npm run validate` before committing. CI runs the same command on every pull request. It checks frontmatter, translations, evals, JSON, relative links, bundled script paths, the README sections, and the `skills.sh.json` groups.
+Run `npm ci` once, then `npm run validate` before committing. CI runs the same command on every pull request. It checks frontmatter, translations, evals, JSON, relative links, bundled script paths, the README sections, the `skills.sh.json` groups, and the plugin manifests.
 
 - `skills/icon-set-generator/scripts/validate_icons.py` is the source of truth for the copy in `skills/icon-set-extend/scripts/`. After editing it, run `python3 scripts/sync_icon_validator.py --write`; run without flags to check for drift.
 - Code blocks in `SKILL.zh-CN.md` must match `SKILL.md` exactly, including example values.

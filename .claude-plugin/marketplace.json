@@ -1,0 +1,15 @@
+{
+  "name": "shadcn-labs",
+  "owner": {
+    "name": "Shadcn Labs",
+    "url": "https://shadcnlabs.com"
+  },
+  "description": "Agent skills from Shadcn Labs.",
+  "plugins": [
+    {
+      "name": "shadcn-labs-skills",
+      "source": "./",
+      "description": "Agent skills from Shadcn Labs for icons, product videos, registries and code migrations."
+    }
+  ]
+}
